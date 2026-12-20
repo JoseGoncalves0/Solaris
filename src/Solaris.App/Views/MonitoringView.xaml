@@ -1,0 +1,129 @@
+<UserControl x:Class="Solaris.App.Views.MonitoringView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Solaris.App.Controls" xmlns:views="clr-namespace:Solaris.App.Views">
+  <StackPanel x:Name="Root">
+    <!-- Cabeçalho e Seletor de Janela -->
+    <Grid Margin="7,0,7,14">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+          <TextBlock Text="TELEMETRIA DO SISTEMA" Style="{StaticResource Kicker}"/>
+          <Border Background="#183DD68C" BorderBrush="#333DD68C" BorderThickness="1" CornerRadius="6" Padding="8,2" Margin="10,0,0,0">
+            <StackPanel Orientation="Horizontal">
+              <Ellipse Width="6" Height="6" Fill="{StaticResource Ok}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+              <TextBlock Text="AO VIVO · 1s" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Ok}"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <TextBlock Text="Monitoramento" Style="{StaticResource Title}" Margin="0,0,0,4"/>
+        <TextBlock Text="Leituras reais obtidas pela API do Windows a cada segundo. Passe o mouse sobre os gráficos para inspecionar amostras." Style="{StaticResource Subtitle}" Margin="0"/>
+      </StackPanel>
+
+      <Border Grid.Column="1" VerticalAlignment="Center" Background="#101016" BorderBrush="{StaticResource Stroke}" BorderThickness="1" CornerRadius="12" Padding="5,5,0,0">
+        <WrapPanel>
+          <RadioButton x:Name="OneMinute" GroupName="Range" Content="1 minuto" IsChecked="True" Margin="0,0,5,5" Checked="OnRange"/>
+          <RadioButton x:Name="FiveMinutes" GroupName="Range" Content="5 minutos" Margin="0,0,5,5" Checked="OnRange"/>
+        </WrapPanel>
+      </Border>
+    </Grid>
+
+    <!-- Resumo Instantâneo -->
+    <UniformGrid Columns="3">
+      <Border Style="{StaticResource CardBox}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+            <TextBlock Text="USO DA CPU" Style="{StaticResource Label}" FontWeight="SemiBold"/>
+            <TextBlock x:Name="Cpu" Text="--%" Style="{StaticResource Big}"/>
+            <c:AnimatedBar x:Name="CpuBar" Height="6" Margin="0,6,0,6" AutoWarningColors="True"/>
+            <TextBlock x:Name="CpuMiniStats" Text="Aguardando amostras..." Style="{StaticResource Label}"/>
+          </StackPanel>
+          <c:RingGauge x:Name="CpuRing" Grid.Column="1" Width="76" Height="76"/>
+        </Grid>
+      </Border>
+
+      <Border Style="{StaticResource CardBox}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+            <TextBlock Text="USO DE RAM" Style="{StaticResource Label}" FontWeight="SemiBold"/>
+            <TextBlock x:Name="Ram" Text="--%" Style="{StaticResource Big}"/>
+            <c:AnimatedBar x:Name="RamBar" Height="6" Margin="0,6,0,6" AutoWarningColors="True"/>
+            <TextBlock x:Name="RamDetail" Text="--" Style="{StaticResource Label}"/>
+          </StackPanel>
+          <c:RingGauge x:Name="RamRing" Grid.Column="1" Width="76" Height="76"/>
+        </Grid>
+      </Border>
+
+      <Border Style="{StaticResource CardBox}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+            <TextBlock x:Name="DiskTitle" Text="DISCO DO SISTEMA" Style="{StaticResource Label}" FontWeight="SemiBold"/>
+            <TextBlock x:Name="DiskPct" Text="--%" Style="{StaticResource Big}"/>
+            <c:AnimatedBar x:Name="DiskBar" Height="6" Margin="0,6,0,6" AutoWarningColors="True"/>
+            <TextBlock x:Name="DiskDetail" Text="--" Style="{StaticResource Label}"/>
+          </StackPanel>
+          <c:RingGauge x:Name="DiskRing" Grid.Column="1" Width="76" Height="76"/>
+        </Grid>
+      </Border>
+    </UniformGrid>
+
+    <!-- Gráfico Detalhado CPU -->
+    <Border Style="{StaticResource StaticCard}">
+      <StackPanel>
+        <DockPanel Margin="0,0,0,12">
+          <Border DockPanel.Dock="Right" Style="{StaticResource InnerBox}" Padding="12,6" VerticalAlignment="Center">
+            <TextBlock x:Name="CpuStats" Text="Aguardando amostras..." Style="{StaticResource Label}" Foreground="{StaticResource TextSecondary}"/>
+          </Border>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Border Style="{StaticResource IconBadge}" Width="34" Height="34" Margin="0,0,12,0">
+              <TextBlock Text="&#xE950;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Foreground="{DynamicResource Orange}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel>
+              <TextBlock Text="HISTÓRICO DO PROCESSADOR" Style="{StaticResource Label}" FontWeight="SemiBold"/>
+              <TextBlock Text="Linha tracejada indica a média do período selecionado" Style="{StaticResource Label}" Margin="0,1,0,0"/>
+            </StackPanel>
+          </StackPanel>
+        </DockPanel>
+        <c:LineChart x:Name="CpuChart" Height="200" ShowAxisLabels="True" ShowAverageLine="True" Interactive="True"/>
+      </StackPanel>
+    </Border>
+
+    <!-- Gráfico Detalhado RAM -->
+    <Border Style="{StaticResource StaticCard}">
+      <StackPanel>
+        <DockPanel Margin="0,0,0,12">
+          <Border DockPanel.Dock="Right" Style="{StaticResource InnerBox}" Padding="12,6" VerticalAlignment="Center">
+            <TextBlock x:Name="RamStats" Text="Aguardando amostras..." Style="{StaticResource Label}" Foreground="{StaticResource TextSecondary}"/>
+          </Border>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Border Style="{StaticResource IconBadge}" Width="34" Height="34" Margin="0,0,12,0">
+              <TextBlock Text="&#xE9D9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Foreground="{DynamicResource Gold}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel>
+              <TextBlock Text="HISTÓRICO DE MEMÓRIA RAM" Style="{StaticResource Label}" FontWeight="SemiBold"/>
+              <TextBlock Text="Percentual de memória física ocupada em tempo real" Style="{StaticResource Label}" Margin="0,1,0,0"/>
+            </StackPanel>
+          </StackPanel>
+        </DockPanel>
+        <c:LineChart x:Name="RamChart" Height="200" ShowAxisLabels="True" ShowAverageLine="True" Interactive="True"/>
+      </StackPanel>
+    </Border>
+
+    <views:HardwareSensorsView x:Name="SensorsView"/>
+  </StackPanel>
+</UserControl>

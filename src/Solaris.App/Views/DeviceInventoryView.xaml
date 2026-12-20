@@ -1,0 +1,54 @@
+<UserControl x:Class="Solaris.App.Views.DeviceInventoryView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border Style="{StaticResource StaticCard}" Padding="20">
+    <StackPanel>
+      <TextBlock Text="INVENTÁRIO DE DISPOSITIVOS" Style="{StaticResource Kicker}"/>
+      <TextBlock Text="Dispositivos Plug and Play" Style="{StaticResource Title}" Margin="0,4,0,4"/>
+      <TextBlock Text="Consulte dispositivos presentes e informações dos drivers fornecidas pelo Windows."
+                 Style="{StaticResource Subtitle}" TextWrapping="Wrap"/>
+      <DockPanel Margin="0,14,0,8">
+        <Button x:Name="ScanButton" Content="Consultar dispositivos" Style="{StaticResource Action}"
+                DockPanel.Dock="Right" Click="OnScan"/>
+        <TextBox x:Name="SearchBox" TextChanged="OnSearch" VerticalContentAlignment="Center"
+                 Margin="0,0,10,0" ToolTip="Filtrar por nome, fabricante, versão ou ID"/>
+      </DockPanel>
+      <Grid Margin="0,0,0,8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <ComboBox x:Name="CategoryFilter" SelectedIndex="0" SelectionChanged="OnFilterChanged"
+                  ToolTip="Filtrar por categoria" Margin="0,0,8,0">
+          <ComboBoxItem Content="Todas as categorias"/>
+        </ComboBox>
+        <ComboBox x:Name="StatusFilter" Grid.Column="1" SelectedIndex="0" SelectionChanged="OnFilterChanged"
+                  ToolTip="Filtrar por estado">
+          <ComboBoxItem Content="Todos os estados" Tag="all"/>
+          <ComboBoxItem Content="Sem driver" Tag="missing"/>
+          <ComboBoxItem Content="Com problema" Tag="problem"/>
+        </ComboBox>
+      </Grid>
+      <TextBlock x:Name="StatusText" Text="Consulta ainda não realizada." Style="{StaticResource Subtitle}"
+                 TextWrapping="Wrap" Margin="0,0,0,8"/>
+      <ProgressBar x:Name="LoadingBar" IsIndeterminate="True" Height="4" Visibility="Collapsed" Margin="0,0,0,8"/>
+      <DataGrid x:Name="DevicesGrid" Height="300" IsReadOnly="True" AutoGenerateColumns="False"
+                CanUserAddRows="False" SelectionMode="Single" SelectionChanged="OnSelection"
+                Background="#17191D" Foreground="#F3F1ED" RowBackground="#202329"
+                AlternatingRowBackground="#272A30" GridLinesVisibility="Horizontal"
+                HorizontalGridLinesBrush="#383B42">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Dispositivo" Binding="{Binding Name}" Width="2*"/>
+          <DataGridTextColumn Header="Fabricante" Binding="{Binding Manufacturer}" Width="*"/>
+          <DataGridTextColumn Header="Categoria" Binding="{Binding Category}" Width="*"/>
+          <DataGridTextColumn Header="Versão" Binding="{Binding DriverVersion}" Width="*"/>
+          <DataGridTextColumn Header="Estado" Binding="{Binding DeviceState}" Width="*"/>
+        </DataGrid.Columns>
+      </DataGrid>
+      <Border Style="{StaticResource InnerBox}" Margin="0,10,0,0">
+        <TextBlock x:Name="DetailsText" Text="Selecione um dispositivo para consultar os detalhes."
+                   Foreground="{StaticResource Text}" TextWrapping="Wrap"/>
+      </Border>
+    </StackPanel>
+  </Border>
+</UserControl>

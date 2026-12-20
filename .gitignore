@@ -1,0 +1,22 @@
+bin/
+obj/
+builds/
+config/dados/
+compilacao.log
+.vs/
+*.user
+*.suo
+*.log
+TestResults/
+docs/backups/
+# Artefatos de distribuição gerados localmente
+releases/*
+!releases/README.md
+
+# Saídas locais e arquivos temporários
+/config/
+*.tmp
+*.bak
+*.exe
+*.dll
+*.pdb

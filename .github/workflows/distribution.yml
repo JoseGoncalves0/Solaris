@@ -1,0 +1,34 @@
+name: Preparar distribuição Windows
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Compilar
+        run: dotnet build SOLARIS.sln -c Release -m:1
+      - name: Testes independentes
+        shell: pwsh
+        run: |
+          $test = "tests/Solaris.Tests/bin/Release/net10.0-windows/Solaris.Tests.dll"
+          foreach ($mode in @("--portable-data-only", "--release-version-only", "--theme-only", "--profile-only", "--telemetry-only")) {
+            dotnet $test $mode
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Preparar instalador
+        shell: pwsh
+        run: |
+          $compiler = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path -LiteralPath $compiler)) { throw "Inno Setup não encontrado no executor." }
+          ./scripts/Publish-Solaris.ps1 -Installer -IsccPath $compiler
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SOLARIS-win-x64
+          path: releases/*/*.exe
+          if-no-files-found: error

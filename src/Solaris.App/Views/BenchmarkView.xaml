@@ -1,0 +1,60 @@
+<UserControl x:Class="Solaris.App.Views.BenchmarkView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Solaris.App.Controls">
+  <StackPanel x:Name="Root">
+    <!-- Cabeçalho -->
+    <Grid Margin="7,0,7,14">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="MEDIÇÃO REAL &amp; COMPARATIVO" Style="{StaticResource Kicker}" Margin="0,0,0,4"/>
+        <TextBlock Text="Benchmark e Antes/Depois" Style="{StaticResource Title}" Margin="0,0,0,4"/>
+        <TextBlock Text="Coleta medições reais de CPU, memória, GPU (quando disponível), inicialização e rede para comparar o estado antes e depois das otimizações." Style="{StaticResource Subtitle}" Margin="0"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="BtnBefore" Content="Medir ANTES" Style="{StaticResource Ghost}" Margin="0,0,8,0" Click="OnMeasureBefore"/>
+        <Button x:Name="BtnAfter" Content="Medir DEPOIS" Style="{StaticResource Action}" Margin="0" Click="OnMeasureAfter"/>
+      </StackPanel>
+    </Grid>
+
+    <!-- Status da Medição -->
+    <Border x:Name="ProgressCard" Style="{StaticResource HeroCard}" Visibility="Collapsed">
+      <StackPanel>
+        <TextBlock Text="EXECUTANDO MEDIÇÕES REAIS" Style="{StaticResource Kicker}"/>
+        <TextBlock x:Name="ProgressText" Text="Preparando..." Style="{StaticResource Body}" FontWeight="SemiBold" Margin="0,4,0,10"/>
+        <ProgressBar IsIndeterminate="True" Height="6"/>
+      </StackPanel>
+    </Border>
+
+    <!-- Aviso de transparência técnica -->
+    <Border Style="{StaticResource StaticCard}" Padding="16,12" Margin="7,0,7,10">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock Text="&#xE946;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Foreground="{DynamicResource Gold}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+        <TextBlock Text="Todos os números exibidos abaixo são medições reais coletadas neste PC. Dados não suportados pelo hardware/permissão aparecem como 'Não disponível', e nenhum ganho de FPS em jogos é estimado sem teste real."
+                   Style="{StaticResource Label}" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
+    <!-- Comparativo Antes vs Depois -->
+    <Border Style="{StaticResource StaticCard}">
+      <StackPanel>
+        <DockPanel Margin="0,0,0,14">
+          <TextBlock x:Name="CompareSubtitle" DockPanel.Dock="Right" Text="Execute 'Medir ANTES' e 'Medir DEPOIS' para comparar" Style="{StaticResource Label}" VerticalAlignment="Center"/>
+          <TextBlock Text="COMPARAÇÃO ANTES VS. DEPOIS" Style="{StaticResource Kicker}" VerticalAlignment="Center"/>
+        </DockPanel>
+        <StackPanel x:Name="CompareRows"/>
+      </StackPanel>
+    </Border>
+
+    <!-- Histórico de Snapshots -->
+    <Border Style="{StaticResource StaticCard}">
+      <StackPanel>
+        <TextBlock Text="MEDIÇÕES SALVAS" Style="{StaticResource Kicker}" Margin="0,0,0,10"/>
+        <StackPanel x:Name="HistoryList"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

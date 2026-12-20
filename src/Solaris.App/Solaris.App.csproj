@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Solaris</AssemblyName>
+    <RootNamespace>Solaris.App</RootNamespace>
+    <Version>0.3.0</Version>
+    <Product>SOLARIS</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Solaris.Hardware\Solaris.Hardware.csproj" />
+    <ProjectReference Include="..\Solaris.Optimizations\Solaris.Optimizations.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,44 @@
+<UserControl x:Class="Solaris.App.Views.OptimizationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel x:Name="Root">
+    <!-- Hero Card -->
+    <Border Style="{StaticResource HeroCard}" Margin="7,0,7,14">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Margin="0,0,24,0" VerticalAlignment="Center">
+          <TextBlock Text="CENTRAL DE OTIMIZAÇÃO &amp; DIAGNÓSTICO" Style="{StaticResource Kicker}" Margin="0,0,0,4"/>
+          <TextBlock Text="Otimização" FontSize="28" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+          <TextBlock Style="{StaticResource Label}" FontSize="13" Margin="0,6,0,12" TextWrapping="Wrap"
+                     Text="Análise inteligente, perfis Gaming, diagnósticos reais de GPU, processos e rede. Cada ajuste salva backup antes e valida o resultado depois."/>
+          <WrapPanel>
+            <Border Background="#12FFFFFF" BorderBrush="{StaticResource Stroke}" BorderThickness="1" CornerRadius="8" Padding="10,5" Margin="0,0,8,4">
+              <TextBlock x:Name="SummaryChecked" Text="0 verificados" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/>
+            </Border>
+            <Border Background="#143DD68C" BorderBrush="#333DD68C" BorderThickness="1" CornerRadius="8" Padding="10,5" Margin="0,0,8,4">
+              <TextBlock x:Name="SummaryApplied" Text="0 aplicados" FontSize="11.5" Foreground="{StaticResource Ok}"/>
+            </Border>
+            <Border Background="#1458A6FF" BorderBrush="#3358A6FF" BorderThickness="1" CornerRadius="8" Padding="10,5" Margin="0,0,0,4">
+              <TextBlock x:Name="SummaryBackups" Text="0 backups ativos" FontSize="11.5" Foreground="{StaticResource Info}"/>
+            </Border>
+          </WrapPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" MinWidth="205">
+          <Button Content="OTIMIZAR MEU PC" Style="{StaticResource Action}" FontSize="14" Padding="24,13" Margin="0" Click="OnOneClick"
+                  ToolTip="Analisa e aplica apenas ajustes seguros que não exigem administrador, após sua confirmação."/>
+          <Button Content="Verificar todos os ajustes" Style="{StaticResource Ghost}" Margin="0,9,0,0" Click="OnCheckAll"
+                  ToolTip="Lê o estado atual de todas as otimizações sem alterar nada."/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Abas de Categorias -->
+    <WrapPanel x:Name="Chips" Margin="7,0,7,8"/>
+
+    <!-- Conteúdo da Aba Selecionada -->
+    <StackPanel x:Name="List"/>
+  </StackPanel>
+</UserControl>

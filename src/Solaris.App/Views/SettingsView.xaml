@@ -1,0 +1,172 @@
+<UserControl x:Class="Solaris.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel x:Name="Root">
+    <!-- Cabeçalho -->
+    <StackPanel Margin="7,0,7,14">
+      <TextBlock Text="PREFERÊNCIAS DO APLICATIVO" Style="{StaticResource Kicker}" Margin="0,0,0,4"/>
+      <TextBlock Text="Configurações" Style="{StaticResource Title}" Margin="0,0,0,4"/>
+      <TextBlock Text="Personalize a interface, gerencie a inicialização e acesse a pasta de backups do SOLARIS." Style="{StaticResource Subtitle}" Margin="0"/>
+    </StackPanel>
+
+    <Border Style="{StaticResource CardBox}">
+      <StackPanel>
+        <TextBlock Text="APARÊNCIA" Style="{StaticResource Kicker}"/>
+        <TextBlock Text="Cor do tema" Style="{StaticResource Title}" FontSize="22" Margin="0,4,0,4"/>
+        <TextBlock Text="Escolha uma cor predefinida ou ajuste os canais RGB. A prévia é aplicada ao programa ao confirmar."
+                   Style="{StaticResource Subtitle}" TextWrapping="Wrap"/>
+        <WrapPanel>
+          <Button Content="Laranja" Tag="#FF7A1A" Style="{StaticResource Ghost}" Click="OnPreset"/>
+          <Button Content="Azul" Tag="#378BFA" Style="{StaticResource Ghost}" Click="OnPreset"/>
+          <Button Content="Roxo" Tag="#A66CFF" Style="{StaticResource Ghost}" Click="OnPreset"/>
+          <Button Content="Vermelho" Tag="#F04444" Style="{StaticResource Ghost}" Click="OnPreset"/>
+          <Button Content="Verde" Tag="#36C877" Style="{StaticResource Ghost}" Click="OnPreset"/>
+          <Button Content="Ciano" Tag="#22C7D6" Style="{StaticResource Ghost}" Click="OnPreset"/>
+          <Button Content="Rosa" Tag="#F05DA8" Style="{StaticResource Ghost}" Click="OnPreset"/>
+        </WrapPanel>
+        <Border Style="{StaticResource InnerBox}" Margin="0,12,0,0">
+          <StackPanel>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Border x:Name="ColorPreview" Width="58" Height="42" CornerRadius="8" Background="#FF7A1A" Margin="0,0,12,0"/>
+              <StackPanel Grid.Column="1">
+                <TextBlock Text="Cor HEX" Style="{StaticResource Label}"/>
+                <TextBox x:Name="ColorHex" Width="110" HorizontalAlignment="Left" TextChanged="OnHexChanged" MaxLength="7"/>
+              </StackPanel>
+            </Grid>
+            <TextBlock Text="Vermelho" Style="{StaticResource Label}" Margin="0,10,0,0"/>
+            <Slider x:Name="RedSlider" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnRgbChanged" Foreground="{DynamicResource Orange}"/>
+            <TextBlock Text="Verde" Style="{StaticResource Label}"/>
+            <Slider x:Name="GreenSlider" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnRgbChanged" Foreground="{DynamicResource Orange}"/>
+            <TextBlock Text="Azul" Style="{StaticResource Label}"/>
+            <Slider x:Name="BlueSlider" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnRgbChanged" Foreground="{DynamicResource Orange}"/>
+            <TextBlock x:Name="ColorStatus" Style="{StaticResource Label}" Margin="0,6,0,0"/>
+          </StackPanel>
+        </Border>
+        <WrapPanel>
+          <Button x:Name="ApplyColor" Content="Aplicar cor" Style="{StaticResource Action}" Click="OnApplyColor"/>
+          <Button Content="Restaurar padrão" Style="{StaticResource Ghost}" Click="OnResetColor"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <Border Style="{StaticResource CardBox}">
+      <StackPanel>
+        <TextBlock Text="SOLARIS UPDATE" Style="{StaticResource Kicker}"/>
+        <TextBlock Text="Versões disponíveis" Style="{StaticResource Title}" FontSize="22" Margin="0,4,0,4"/>
+        <TextBlock x:Name="InstalledRelease" Style="{StaticResource Subtitle}" TextWrapping="Wrap"/>
+        <TextBlock x:Name="ReleaseStatus" Text="Consulte o GitHub para verificar a versão publicada."
+                   Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+        <Border x:Name="ReleaseNotesBox" Style="{StaticResource InnerBox}" Visibility="Collapsed" Margin="0,10,0,0">
+          <StackPanel>
+            <TextBlock Text="Novidades" Style="{StaticResource Label}" FontWeight="SemiBold"/>
+            <TextBox x:Name="ReleaseNotes" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="220"
+                     VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="Transparent"
+                     Foreground="{StaticResource Text}"/>
+          </StackPanel>
+        </Border>
+        <WrapPanel>
+          <Button x:Name="CheckRelease" Content="Verificar versões" Style="{StaticResource Action}" Click="OnCheckRelease"/>
+          <Button x:Name="LaterRelease" Content="Lembrar depois" Style="{StaticResource Ghost}"
+                  Visibility="Collapsed" Click="OnLaterRelease"/>
+        </WrapPanel>
+        <TextBlock Text="A instalação de atualizações ainda está em desenvolvimento."
+                   Style="{StaticResource Label}" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
+    <!-- Geral -->
+    <Border Style="{StaticResource CardBox}">
+      <StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+          <Border Style="{StaticResource IconBadge}" Width="34" Height="34" Margin="0,0,12,0">
+            <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Foreground="{DynamicResource Gold}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="COMPORTAMENTO E INTERFACE" Style="{StaticResource Label}" FontWeight="SemiBold"/>
+            <TextBlock Text="Opções visuais e integração com o Windows" Style="{StaticResource Label}" Margin="0,1,0,0"/>
+          </StackPanel>
+        </StackPanel>
+
+        <Border Style="{StaticResource InnerBox}" Margin="0,0,0,10">
+          <StackPanel>
+            <CheckBox x:Name="Animations" Content="Animações da interface" Style="{StaticResource Switch}" Margin="0" Click="OnAnimations"/>
+            <TextBlock Text="Ativa transições suaves de página, elevação dos cards e interpolação nos medidores e gráficos." Style="{StaticResource Label}" Margin="56,4,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource InnerBox}">
+          <StackPanel>
+            <CheckBox x:Name="Startup" Content="Iniciar o SOLARIS com o Windows" Style="{StaticResource Switch}" Margin="0" Click="OnStartup"/>
+            <TextBlock Text="Cria uma entrada na chave Run do usuário atual para abrir o aplicativo automaticamente." Style="{StaticResource Label}" Margin="56,4,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Border>
+
+    <!-- Backups e Histórico -->
+    <Border Style="{StaticResource CardBox}">
+      <StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+          <Border Style="{StaticResource IconBadge}" Width="34" Height="34" Margin="0,0,12,0">
+            <TextBlock Text="&#xE8B7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Foreground="{DynamicResource Gold}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="BACKUPS E HISTÓRICO" Style="{StaticResource Label}" FontWeight="SemiBold"/>
+            <TextBlock Text="Não apague esta pasta enquanto houver ajustes aplicados para reverter" Style="{StaticResource Label}" Margin="0,1,0,0"/>
+          </StackPanel>
+        </StackPanel>
+
+        <Border Style="{StaticResource InnerBox}">
+          <TextBlock x:Name="DataPath" Style="{StaticResource Mono}"/>
+        </Border>
+
+        <WrapPanel>
+          <Button Content="Abrir pasta de dados" Style="{StaticResource Action}" Click="OnOpenData"/>
+          <Button Content="Copiar caminho" Style="{StaticResource Ghost}" Click="OnCopyPath"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Sobre -->
+    <Border Style="{StaticResource HeroCard}" Margin="7">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Grid Width="48" Height="48" Margin="0,0,16,0">
+            <Ellipse>
+              <Ellipse.Fill>
+                <RadialGradientBrush>
+                  <GradientStop Color="{DynamicResource ThemeColor75FF7A1A}" Offset="0.25"/>
+                  <GradientStop Color="{DynamicResource ThemeColor00FF7A1A}" Offset="1"/>
+                </RadialGradientBrush>
+              </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Width="34" Height="34" Stroke="{DynamicResource ThemeBrush44F5B942}" StrokeThickness="1.2" StrokeDashArray="2 2"/>
+            <Ellipse Width="22" Height="22" Fill="{DynamicResource Solar}"/>
+          </Grid>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="SOLARIS Control Center" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+            <TextBlock Text="Versão 0.3.0  ·  Desenvolvido por sol" Style="{StaticResource Label}" Margin="0,3,0,0"/>
+          </StackPanel>
+        </StackPanel>
+
+        <Button Grid.Column="1" Style="{StaticResource Ghost}" Margin="0" VerticalAlignment="Center"
+                Click="OnCopyDiscord" ToolTip="Copiar usuário do Discord">
+          <StackPanel Orientation="Horizontal">
+            <Grid Width="24" Height="22" Margin="0,0,8,0">
+              <Path Fill="#7289DA" Data="M 3,5 C 5,3 8,2 10,2 L 11,4 C 12,4 13,4 14,4 L 15,2 C 18,2 21,4 22,5 C 24,10 25,15 23,19 C 20,21 18,22 16,22 L 15,19 L 18,18 C 14,20 10,20 6,18 L 9,19 L 8,22 C 5,21 2,20 1,19 C 0,15 1,9 3,5 Z"/>
+              <Ellipse Fill="#15151B" Width="4" Height="5" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,0,0,0"/>
+              <Ellipse Fill="#15151B" Width="4" Height="5" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            </Grid>
+            <TextBlock Text="solpqp" VerticalAlignment="Center"/>
+            <TextBlock x:Name="CopyStatus" Text="" Foreground="{DynamicResource Gold}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+  </StackPanel>
+</UserControl>

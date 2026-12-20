@@ -1,0 +1,198 @@
+<Window x:Class="Solaris.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="SOLARIS" Width="1340" Height="850" MinWidth="1060" MinHeight="680"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Bg}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType">
+  <shell:WindowChrome.WindowChrome>
+    <shell:WindowChrome CaptionHeight="46" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0"/>
+  </shell:WindowChrome.WindowChrome>
+
+  <Border x:Name="RootFrame" Background="{StaticResource Bg}" BorderBrush="#1A1A22" BorderThickness="1">
+    <Grid>
+      <Grid x:Name="Shell">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="248"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Background="{StaticResource Side}" BorderBrush="{StaticResource Stroke}" BorderThickness="0,0,1,0">
+          <DockPanel>
+            <!-- Marca SOLARIS -->
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,22,16,20">
+              <Grid Width="42" Height="42">
+                <Ellipse>
+                  <Ellipse.Fill>
+                    <RadialGradientBrush>
+                      <GradientStop Color="{DynamicResource ThemeColor75FF7A1A}" Offset="0.25"/>
+                      <GradientStop Color="{DynamicResource ThemeColor00FF7A1A}" Offset="1"/>
+                    </RadialGradientBrush>
+                  </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Width="30" Height="30" Stroke="{DynamicResource ThemeBrush44F5B942}" StrokeThickness="1.2" StrokeDashArray="2 2"/>
+                <Ellipse Width="20" Height="20" Fill="{DynamicResource Solar}"/>
+              </Grid>
+              <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="SOLARIS" FontSize="19" FontWeight="Bold" Foreground="{StaticResource Text}"/>
+                <Border Background="{DynamicResource ThemeBrush1AFF7A1A}" BorderBrush="{DynamicResource ThemeBrush35FF7A1A}" BorderThickness="1" CornerRadius="4" Padding="5,1" HorizontalAlignment="Left" Margin="0,2,0,0">
+                  <TextBlock Text="CONTROL CENTER" FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource Gold}"/>
+                </Border>
+              </StackPanel>
+            </StackPanel>
+
+            <!-- Rodapé da Sidebar -->
+            <Border DockPanel.Dock="Bottom" Margin="14,8,14,16" Padding="14,12" Background="#101016" BorderBrush="{StaticResource Stroke}" BorderThickness="1" CornerRadius="12">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                  <Ellipse x:Name="SideLiveDot" Width="7" Height="7" Fill="{StaticResource Ok}" VerticalAlignment="Center"/>
+                  <TextBlock Text="Telemetria em tempo real" FontSize="11.5" FontWeight="Medium" Foreground="{StaticResource TextSecondary}" Margin="8,0,0,0"/>
+                </StackPanel>
+                <DockPanel Margin="0,6,0,0">
+                  <TextBlock Text="v0.3.0" FontSize="11" Foreground="{StaticResource Muted}"/>
+                  <TextBlock x:Name="SideUptime" Text="Windows" FontSize="11" Foreground="{StaticResource Muted}" HorizontalAlignment="Right"/>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- Itens de Navegação -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <Grid x:Name="NavContainer" VerticalAlignment="Top">
+                <Border x:Name="Indicator" Width="3.5" Height="22" CornerRadius="2" Background="{DynamicResource Solar}"
+                        HorizontalAlignment="Left" VerticalAlignment="Top" Margin="5,0,0,0" Panel.ZIndex="2">
+                  <Border.RenderTransform>
+                    <TranslateTransform x:Name="IndicatorMove"/>
+                  </Border.RenderTransform>
+                </Border>
+                <StackPanel>
+                  <TextBlock Text="VISÃO GERAL" Style="{StaticResource SectionLabel}" Margin="22,4,16,6"/>
+                  <RadioButton x:Name="NavDashboard" Style="{StaticResource Nav}" Tag="&#xE80F;" Content="Dashboard" Checked="OnNavigate"/>
+
+                  <TextBlock Text="DESEMPENHO &amp; SISTEMA" Style="{StaticResource SectionLabel}"/>
+                  <RadioButton x:Name="NavOptimization" Style="{StaticResource Nav}" Tag="&#xE945;" Content="Otimização" Checked="OnNavigate"/>
+                  <RadioButton x:Name="NavMonitoring" Style="{StaticResource Nav}" Tag="&#xE9D9;" Content="Monitoramento" Checked="OnNavigate"/>
+                  <RadioButton x:Name="NavHardware" Style="{StaticResource Nav}" Tag="&#xE950;" Content="Meu Hardware" Checked="OnNavigate"/>
+                  <RadioButton x:Name="NavDriverCenter" Style="{StaticResource Nav}" Tag="&#xE772;" Content="Driver Center" Checked="OnNavigate"/>
+                  <RadioButton x:Name="NavBenchmark" Style="{StaticResource Nav}" Tag="&#xEC4A;" Content="Benchmark" Checked="OnNavigate"/>
+
+                  <TextBlock Text="UTILITÁRIOS" Style="{StaticResource SectionLabel}"/>
+                  <RadioButton x:Name="NavTools" Style="{StaticResource Nav}" Tag="&#xE90F;" Content="Ferramentas" Checked="OnNavigate"/>
+                  <RadioButton x:Name="NavSettings" Style="{StaticResource Nav}" Tag="&#xE713;" Content="Configurações" Checked="OnNavigate"/>
+                </StackPanel>
+              </Grid>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+
+        <!-- Área Principal -->
+        <Grid Grid.Column="1">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="46"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+
+          <!-- Brilho solar ambiente discreto -->
+          <Ellipse Grid.RowSpan="2" Width="900" Height="540" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-160,-180,0" IsHitTestVisible="False">
+            <Ellipse.Fill>
+              <RadialGradientBrush Center="0.75,0.2" GradientOrigin="0.75,0.2" RadiusX="0.7" RadiusY="0.7">
+                <GradientStop Color="{DynamicResource ThemeColor1EFF8A1F}" Offset="0"/>
+                <GradientStop Color="{DynamicResource ThemeColor0AF5B942}" Offset="0.45"/>
+                <GradientStop Color="{DynamicResource ThemeColor00FF8A1F}" Offset="1"/>
+              </RadialGradientBrush>
+            </Ellipse.Fill>
+          </Ellipse>
+
+          <!-- Barra de Título Customizada -->
+          <Border Grid.Row="0" Background="#09090C" BorderBrush="{StaticResource Stroke}" BorderThickness="0,0,0,1" Padding="24,0,10,0">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- Pílula rápida de telemetria -->
+                <Border Background="#121218" BorderBrush="{StaticResource Stroke}" BorderThickness="1" CornerRadius="8" Padding="10,4" Margin="0,0,12,0" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="6" Height="6" Fill="{StaticResource Ok}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="HeaderStats" Text="CPU -- · RAM --" FontSize="11.5" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Border>
+                <Button Style="{StaticResource WinBtn}" Click="OnMinimize" ToolTip="Minimizar">
+                  <TextBlock Text="&#xE921;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"/>
+                </Button>
+                <Button Style="{StaticResource WinBtn}" Click="OnMaxRestore" ToolTip="Maximizar / Restaurar">
+                  <TextBlock x:Name="MaxRestoreIcon" Text="&#xE922;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"/>
+                </Button>
+                <Button Style="{StaticResource WinCloseBtn}" Click="OnClose" ToolTip="Fechar">
+                  <TextBlock Text="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"/>
+                </Button>
+              </StackPanel>
+
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="SOLARIS" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Muted}"/>
+                <TextBlock Text="/" FontSize="11.5" Foreground="#444452" Margin="8,0"/>
+                <TextBlock x:Name="HeaderSection" Text="Dashboard" FontSize="12" FontWeight="Medium" Foreground="{StaticResource Text}"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+
+          <!-- Conteúdo da Página -->
+          <ScrollViewer x:Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,22,26,28">
+            <ContentControl x:Name="Host" Focusable="False"/>
+          </ScrollViewer>
+
+          <!-- Toast Flutuante -->
+          <Border x:Name="ToastBox" Grid.Row="1" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                  Margin="0,0,26,24" Padding="16,11" Background="#1A1A22" BorderBrush="{DynamicResource ThemeBrush55FF7A1A}" BorderThickness="1" CornerRadius="12"
+                  IsHitTestVisible="False">
+            <Border.RenderTransform>
+              <TranslateTransform x:Name="ToastMove"/>
+            </Border.RenderTransform>
+            <StackPanel Orientation="Horizontal">
+              <Border x:Name="ToastBadge" Width="22" Height="22" CornerRadius="11" Background="#243DD68C" Margin="0,0,10,0">
+                <TextBlock x:Name="ToastIcon" Text="✓" FontSize="12" FontWeight="Bold" Foreground="{StaticResource Ok}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <TextBlock x:Name="ToastText" FontSize="13" FontWeight="Medium" Foreground="{StaticResource Text}" VerticalAlignment="Center" MaxWidth="420" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Grid>
+
+      <!-- Camada de Diálogos -->
+      <Grid x:Name="DialogLayer" Visibility="Collapsed" Background="#C8040406" KeyboardNavigation.TabNavigation="Cycle">
+        <Border Width="560" MaxHeight="620" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Background="#14141B" BorderBrush="{DynamicResource ThemeBrush48FF7A1A}" BorderThickness="1" CornerRadius="18" Padding="26">
+          <DockPanel>
+            <TextBlock x:Name="DialogTitle" DockPanel.Dock="Top" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text}" TextWrapping="Wrap" Margin="0,0,0,14"/>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+              <Button x:Name="DialogCancel" Content="Cancelar" Style="{StaticResource Ghost}" Click="OnDialogCancel"/>
+              <Button x:Name="DialogOk" Style="{StaticResource Action}" Margin="0,12,0,0" Click="OnDialogOk"/>
+            </StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="440">
+              <ContentControl x:Name="DialogBody" Focusable="False"/>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+      </Grid>
+
+      <!-- Splash Screen -->
+      <Grid x:Name="Splash" Background="{StaticResource Bg}">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Grid Width="180" Height="180">
+            <Ellipse x:Name="SplashGlow" RenderTransformOrigin="0.5,0.5">
+              <Ellipse.Fill>
+                <RadialGradientBrush>
+                  <GradientStop Color="{DynamicResource ThemeColor90FF7A1A}" Offset="0.28"/>
+                  <GradientStop Color="{DynamicResource ThemeColor20F5B942}" Offset="0.6"/>
+                  <GradientStop Color="{DynamicResource ThemeColor00FF7A1A}" Offset="1"/>
+                </RadialGradientBrush>
+              </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse x:Name="SplashRays" Width="122" Height="122" Stroke="{DynamicResource Gold}" StrokeThickness="10" StrokeDashArray="0.18 0.82" RenderTransformOrigin="0.5,0.5"/>
+            <Ellipse Width="76" Height="76" Fill="{DynamicResource Solar}"/>
+          </Grid>
+          <TextBlock Text="SOLARIS" FontSize="32" FontWeight="Bold" Foreground="{StaticResource Text}" HorizontalAlignment="Center" Margin="0,16,0,4"/>
+          <TextBlock Text="Inicializando telemetria e diagnóstico..." Style="{StaticResource Label}" HorizontalAlignment="Center"/>
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>

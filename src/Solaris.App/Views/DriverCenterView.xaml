@@ -1,0 +1,103 @@
+<UserControl x:Class="Solaris.App.Views.DriverCenterView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="clr-namespace:Solaris.App.Views">
+  <StackPanel>
+    <Border Style="{StaticResource StaticCard}" Padding="22">
+      <StackPanel>
+        <TextBlock Text="SOLARIS · CENTRAL DE DISPOSITIVOS" Style="{StaticResource Kicker}"/>
+        <TextBlock Text="Driver Center" Style="{StaticResource Title}" Margin="0,4,0,4"/>
+        <TextBlock Text="Consulte o inventário e acompanhe a preparação do computador."
+                   Style="{StaticResource Subtitle}" TextWrapping="Wrap"/>
+        <WrapPanel Margin="0,16,0,0">
+          <Button x:Name="OverviewTab" Tag="0" Click="OnTab" Style="{StaticResource Action}" Margin="0,0,8,6">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="0,0,8,0"/><TextBlock Text="Visão geral"/></StackPanel>
+          </Button>
+          <Button x:Name="InventoryTab" Tag="1" Click="OnTab" Style="{StaticResource Ghost}" Margin="0,0,8,6">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8FD;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="0,0,8,0"/><TextBlock Text="Inventário"/></StackPanel>
+          </Button>
+          <Button x:Name="UpdatesTab" Tag="2" Click="OnTab" Style="{StaticResource Ghost}" Margin="0,0,8,6">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE895;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="0,0,8,0"/><TextBlock Text="Atualizações"/></StackPanel>
+          </Button>
+          <Button x:Name="BackupsTab" Tag="3" Click="OnTab" Style="{StaticResource Ghost}" Margin="0,0,8,6">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="0,0,8,0"/><TextBlock Text="Backups"/></StackPanel>
+          </Button>
+          <Button x:Name="SetupTab" Tag="4" Click="OnTab" Style="{StaticResource Ghost}" Margin="0,0,0,6">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9E9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="0,0,8,0"/><TextBlock Text="Post-Format Setup"/></StackPanel>
+          </Button>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <StackPanel x:Name="OverviewPanel" Margin="0,12,0,0">
+      <UniformGrid Columns="3">
+        <Border Style="{StaticResource StaticCard}" Padding="18"><StackPanel>
+          <TextBlock Text="DISPOSITIVOS" Style="{StaticResource Kicker}"/>
+          <TextBlock x:Name="DeviceCount" Text="—" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource Gold}"/>
+          <TextBlock Text="Dispositivos consultados" Style="{StaticResource Subtitle}"/>
+        </StackPanel></Border>
+        <Border Style="{StaticResource StaticCard}" Padding="18"><StackPanel>
+          <TextBlock Text="DRIVERS" Style="{StaticResource Kicker}"/>
+          <TextBlock x:Name="DriverCount" Text="—" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource Gold}"/>
+          <TextBlock Text="Arquivos INF distintos informados" Style="{StaticResource Subtitle}" TextWrapping="Wrap"/>
+        </StackPanel></Border>
+        <Border Style="{StaticResource StaticCard}" Padding="18"><StackPanel>
+          <TextBlock Text="ATENÇÃO" Style="{StaticResource Kicker}"/>
+          <TextBlock x:Name="AttentionCount" Text="—" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource Gold}"/>
+          <TextBlock Text="Sem driver ou com problema" Style="{StaticResource Subtitle}" TextWrapping="Wrap"/>
+        </StackPanel></Border>
+      </UniformGrid>
+      <Border Style="{StaticResource StaticCard}" Padding="20" Margin="0,8,0,0">
+        <StackPanel>
+          <TextBlock Text="Situação do inventário" Style="{StaticResource Title}" FontSize="20"/>
+          <TextBlock x:Name="OverviewStatus" Text="Aguardando consulta dos dispositivos." Style="{StaticResource Subtitle}" TextWrapping="Wrap" Margin="0,6,0,10"/>
+          <ProgressBar x:Name="OverviewLoading" IsIndeterminate="True" Height="4" Visibility="Collapsed" Margin="0,0,0,10"/>
+          <StackPanel Orientation="Horizontal">
+            <Button x:Name="RefreshOverviewButton" Content="Atualizar resumo" Style="{StaticResource Action}" Click="OnRefresh" Margin="0,0,8,0"/>
+            <Button Content="Abrir inventário" Style="{StaticResource Ghost}" Click="OnOpenInventory"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+    <StackPanel x:Name="InventoryPanel" Visibility="Collapsed" Margin="0,12,0,0">
+      <views:DeviceInventoryView x:Name="InventoryView"/>
+    </StackPanel>
+    <Border x:Name="UpdatesPanel" Style="{StaticResource StaticCard}" Padding="24" Visibility="Collapsed" Margin="0,12,0,0">
+      <StackPanel>
+        <TextBlock Text="ATUALIZAÇÕES" Style="{StaticResource Kicker}"/>
+        <TextBlock Text="Atualizações disponíveis" Style="{StaticResource Title}" Margin="0,4,0,10"/>
+        <Border Style="{StaticResource InnerBox}" Padding="18"><StackPanel>
+          <TextBlock Text="Consulta em desenvolvimento" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Gold}"/>
+          <TextBlock Text="Esta tela exibirá as atualizações quando uma fonte de consulta estiver integrada. Nenhuma atualização foi consultada aqui."
+                     Style="{StaticResource Subtitle}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+        </StackPanel></Border>
+      </StackPanel>
+    </Border>
+    <Border x:Name="BackupsPanel" Style="{StaticResource StaticCard}" Padding="24" Visibility="Collapsed" Margin="0,12,0,0">
+      <StackPanel>
+        <TextBlock Text="HISTÓRICO" Style="{StaticResource Kicker}"/>
+        <TextBlock Text="Backups de drivers" Style="{StaticResource Title}" Margin="0,4,0,10"/>
+        <Border Style="{StaticResource InnerBox}" Padding="18"><StackPanel>
+          <TextBlock Text="Histórico em desenvolvimento" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Gold}"/>
+          <TextBlock Text="A listagem de datas, computadores e locais ficará disponível quando houver uma fonte de registros integrada."
+                     Style="{StaticResource Subtitle}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+        </StackPanel></Border>
+      </StackPanel>
+    </Border>
+    <Border x:Name="SetupPanel" Style="{StaticResource StaticCard}" Padding="24" Visibility="Collapsed" Margin="0,12,0,0">
+      <StackPanel>
+        <TextBlock Text="PREPARAÇÃO DO COMPUTADOR" Style="{StaticResource Kicker}"/>
+        <TextBlock Text="Post-Format Setup" Style="{StaticResource Title}" Margin="0,4,0,6"/>
+        <TextBlock Text="Marque cada etapa após a sua revisão. O progresso é manual e vale para esta sessão."
+                   Style="{StaticResource Subtitle}" TextWrapping="Wrap"/>
+        <TextBlock x:Name="SetupProgressText" Text="0 de 4 etapas revisadas" Foreground="{DynamicResource Gold}" Margin="0,14,0,6"/>
+        <ProgressBar x:Name="SetupProgress" Minimum="0" Maximum="4" Value="0" Height="6" Margin="0,0,0,12"/>
+        <StackPanel x:Name="SetupSteps">
+          <CheckBox Content="Conferir as informações do computador" Style="{StaticResource Switch}" Checked="OnSetupChanged" Unchecked="OnSetupChanged"/>
+          <CheckBox Content="Revisar o inventário de dispositivos" Style="{StaticResource Switch}" Checked="OnSetupChanged" Unchecked="OnSetupChanged"/>
+          <CheckBox Content="Anotar dispositivos que precisam de atenção" Style="{StaticResource Switch}" Checked="OnSetupChanged" Unchecked="OnSetupChanged"/>
+          <CheckBox Content="Concluir a revisão manual" Style="{StaticResource Switch}" Checked="OnSetupChanged" Unchecked="OnSetupChanged"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

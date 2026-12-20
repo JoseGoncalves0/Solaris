@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Solaris.App\Solaris.App.csproj" />
+    <ProjectReference Include="..\..\src\Solaris.Optimizations\Solaris.Optimizations.csproj" />
+    <Compile Include="..\..\src\Solaris.Elevated\Policy.cs" Link="Policy.cs" />
+  </ItemGroup>
+</Project>

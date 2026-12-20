@@ -1,0 +1,78 @@
+<UserControl x:Class="Solaris.App.Views.HardwareSensorsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="clr-namespace:Solaris.App.Controls">
+  <StackPanel>
+    <Border Style="{StaticResource StaticCard}">
+      <StackPanel>
+        <TextBlock Text="SENSORES DE HARDWARE" Style="{StaticResource Kicker}"/>
+        <TextBlock Text="Telemetria avançada" Style="{StaticResource Title}" FontSize="22" Margin="0,4,0,4"/>
+        <TextBlock x:Name="SensorStatus" Text="Aguardando a primeira leitura…" Style="{StaticResource Subtitle}" TextWrapping="Wrap"/>
+        <UniformGrid Columns="4" Margin="0,12,0,0">
+          <Border Style="{StaticResource InnerBox}" Margin="0,0,5,0"><StackPanel>
+            <TextBlock Text="TEMP. CPU" Style="{StaticResource Label}"/>
+            <TextBlock x:Name="CpuTemp" Text="Indisponível" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Gold}"/>
+          </StackPanel></Border>
+          <Border Style="{StaticResource InnerBox}" Margin="3,0"><StackPanel>
+            <TextBlock Text="TEMP. GPU" Style="{StaticResource Label}"/>
+            <TextBlock x:Name="GpuTemp" Text="Indisponível" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Gold}"/>
+          </StackPanel></Border>
+          <Border Style="{StaticResource InnerBox}" Margin="3,0"><StackPanel>
+            <TextBlock Text="USO GPU" Style="{StaticResource Label}"/>
+            <TextBlock x:Name="GpuLoad" Text="Indisponível" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Gold}"/>
+          </StackPanel></Border>
+          <Border Style="{StaticResource InnerBox}" Margin="5,0,0,0"><StackPanel>
+            <TextBlock Text="VRAM DISPONÍVEL" Style="{StaticResource Label}"/>
+            <TextBlock x:Name="VramFree" Text="Indisponível" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Gold}"/>
+          </StackPanel></Border>
+        </UniformGrid>
+        <TextBlock x:Name="ClockPower" Text="Clocks e energia indisponíveis" Style="{StaticResource Subtitle}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+        <WrapPanel Margin="0,12,0,0">
+          <TextBlock Text="Alertas de temperatura (°C)" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+          <TextBlock Text="CPU" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+          <TextBox x:Name="CpuLimit" Text="85" Width="48" TextChanged="OnLimitChanged" Margin="0,0,12,0"/>
+          <TextBlock Text="GPU" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+          <TextBox x:Name="GpuLimit" Text="85" Width="48" TextChanged="OnLimitChanged"/>
+        </WrapPanel>
+        <TextBlock x:Name="LimitStatus" Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource StaticCard}">
+      <StackPanel>
+        <TextBlock Text="HISTÓRICO DOS SENSORES" Style="{StaticResource Kicker}"/>
+        <TextBlock Text="Temperatura da CPU" Style="{StaticResource Label}" Margin="0,8,0,4"/>
+        <c:LineChart x:Name="CpuTempChart" Height="120" Maximum="120" Unit="°C" SecondsPerSample="2" ShowAxisLabels="True" Interactive="True"/>
+        <TextBlock Text="Temperatura da GPU" Style="{StaticResource Label}" Margin="0,12,0,4"/>
+        <c:LineChart x:Name="GpuTempChart" Height="120" Maximum="120" Unit="°C" SecondsPerSample="2" ShowAxisLabels="True" Interactive="True"/>
+        <TextBlock Text="Uso da GPU" Style="{StaticResource Label}" Margin="0,12,0,4"/>
+        <c:LineChart x:Name="GpuLoadChart" Height="120" SecondsPerSample="2" ShowAxisLabels="True" Interactive="True"/>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource StaticCard}">
+      <StackPanel>
+        <TextBlock Text="LEITURAS DETALHADAS" Style="{StaticResource Kicker}"/>
+        <TextBlock Text="Discos, ventoinhas e demais sensores" Style="{StaticResource Title}" FontSize="20" Margin="0,4,0,8"/>
+        <DataGrid x:Name="SensorGrid" Height="230" IsReadOnly="True" CanUserAddRows="False"
+                  AutoGenerateColumns="False" Background="#17191D" Foreground="#F3F1ED"
+                  RowBackground="#202329" AlternatingRowBackground="#272A30">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Hardware" Binding="{Binding HardwareName}" Width="2*"/>
+            <DataGridTextColumn Header="Sensor" Binding="{Binding Name}" Width="2*"/>
+            <DataGridTextColumn Header="Valor" Binding="{Binding Value, StringFormat=F1}" Width="*"/>
+            <DataGridTextColumn Header="Unidade" Binding="{Binding Unit}" Width="*"/>
+          </DataGrid.Columns>
+        </DataGrid>
+        <Expander Header="Amostras recentes" Foreground="{StaticResource Text}" Margin="0,12,0,0">
+          <DataGrid x:Name="HistoryGrid" Height="180" IsReadOnly="True" CanUserAddRows="False" AutoGenerateColumns="False">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Horário" Binding="{Binding Time}" Width="*"/>
+              <DataGridTextColumn Header="CPU" Binding="{Binding Cpu}" Width="*"/>
+              <DataGridTextColumn Header="GPU" Binding="{Binding Gpu}" Width="*"/>
+              <DataGridTextColumn Header="Uso GPU" Binding="{Binding Load}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </Expander>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>
