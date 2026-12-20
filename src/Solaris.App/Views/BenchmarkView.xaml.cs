@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Microsoft.Win32;
 using Solaris.App.Controls;
 using Solaris.App.Services;
 using Solaris.Hardware;
@@ -17,6 +19,7 @@ public partial class BenchmarkView : UserControl
     readonly SystemInfo _info;
     readonly MainWindow _window;
     bool _running;
+    CancellationTokenSource? _activeCancellation;
 
     public BenchmarkView(SystemInfo info, MainWindow window)
     {
@@ -38,30 +41,75 @@ public partial class BenchmarkView : UserControl
     async void OnMeasureBefore(object sender, RoutedEventArgs e) => await RunSnapshotAsync("Antes das otimizações");
     async void OnMeasureAfter(object sender, RoutedEventArgs e) => await RunSnapshotAsync("Depois das otimizações");
 
-    async Task RunSnapshotAsync(string label)
+    async void OnMeasureMemory(object sender, RoutedEventArgs e) =>
+        await RunMeasurementAsync(async ct => new BenchmarkSnapshot
+        {
+            Id = Guid.NewGuid().ToString("N")[..8], Label = "Benchmark de memória",
+            Timestamp = DateTime.Now,
+            MemoryDetail = await MemoryDiskBenchmark.RunMemoryAsync(progress: ReportProgress, cancellationToken: ct)
+        });
+
+    async void OnMeasureDisk(object sender, RoutedEventArgs e)
+    {
+        if (_running) return;
+        var dialog = new OpenFolderDialog { Title = "Selecione a pasta para o arquivo temporário de 32 MiB", Multiselect = false };
+        if (dialog.ShowDialog(_window) != true) return;
+        await RunMeasurementAsync(async ct => new BenchmarkSnapshot
+        {
+            Id = Guid.NewGuid().ToString("N")[..8], Label = "Benchmark de disco",
+            Timestamp = DateTime.Now,
+            DiskDetail = await MemoryDiskBenchmark.RunDiskAsync(dialog.FolderName, progress: ReportProgress, cancellationToken: ct)
+        });
+    }
+
+    void ReportProgress(string message) => Dispatcher.BeginInvoke(() => ProgressText.Text = message);
+    void OnCancel(object sender, RoutedEventArgs e) => _activeCancellation?.Cancel();
+
+    Task RunSnapshotAsync(string label) =>
+        RunMeasurementAsync(ct => BenchmarkService.RunAsync(label, _info, ReportProgress, ct));
+
+    async Task RunMeasurementAsync(Func<CancellationToken, Task<BenchmarkSnapshot>> measure)
     {
         if (_running) return;
         _running = true;
-        BtnBefore.IsEnabled = BtnAfter.IsEnabled = false;
+        using var cancellation = new CancellationTokenSource();
+        _activeCancellation = cancellation;
+        bool windowClosed = false;
+        void OnWindowClosed(object? sender, EventArgs e)
+        {
+            windowClosed = true;
+            cancellation.Cancel();
+        }
+        _window.Closed += OnWindowClosed;
+        BtnBefore.IsEnabled = BtnAfter.IsEnabled = BtnMemory.IsEnabled = BtnDisk.IsEnabled = false;
         ProgressCard.Visibility = Visibility.Visible;
 
         try
         {
-            var snap = await BenchmarkService.RunAsync(label, _info,
-                msg => Dispatcher.BeginInvoke(() => ProgressText.Text = msg));
+            var snap = await measure(cancellation.Token);
+            cancellation.Token.ThrowIfCancellationRequested();
             BenchmarkService.SaveSnapshot(AppPaths.Data, snap);
-            _window.ShowToast($"Medição '{label}' salva.");
+            _window.ShowToast($"Medição '{snap.Label}' salva.");
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            if (!windowClosed) _window.ShowToast("Medição cancelada.");
         }
         catch (Exception ex)
         {
-            _window.ShowToast("Erro durante benchmark: " + ex.Message, isError: true);
+            if (!windowClosed) _window.ShowToast("Erro durante benchmark: " + ex.Message, isError: true);
         }
         finally
         {
-            ProgressCard.Visibility = Visibility.Collapsed;
-            BtnBefore.IsEnabled = BtnAfter.IsEnabled = true;
+            _window.Closed -= OnWindowClosed;
+            _activeCancellation = null;
             _running = false;
-            RefreshUI();
+            if (!windowClosed)
+            {
+                ProgressCard.Visibility = Visibility.Collapsed;
+                BtnBefore.IsEnabled = BtnAfter.IsEnabled = BtnMemory.IsEnabled = BtnDisk.IsEnabled = true;
+                RefreshUI();
+            }
         }
     }
 
@@ -152,8 +200,9 @@ public partial class BenchmarkView : UserControl
             left.Children.Add(new TextBlock { Text = s.Label, FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("Text") });
             left.Children.Add(new TextBlock
             {
-                Text = $"CPU: {FormatOpt(s.CpuAvgPercent, "%")} ({s.CpuComputeScoreMs:0} ms)  ·  RAM: {FormatOpt(s.RamUsedGb, " GB")} ({s.RamBandwidthMBps:0} MB/s)  ·  Ping: {FormatOpt(s.NetworkPingAvgMs, " ms")}",
+                Text = FormatHistory(s),
                 FontSize = 12,
+                TextWrapping = TextWrapping.Wrap,
                 Foreground = (Brush)FindResource("TextSecondary"),
                 Margin = new Thickness(0, 3, 0, 0),
             });
@@ -162,6 +211,13 @@ public partial class BenchmarkView : UserControl
             HistoryList.Children.Add(box);
         }
     }
+
+    static string FormatHistory(BenchmarkSnapshot s) => (s.MemoryDetail, s.DiskDetail) switch
+    {
+        (not null, _) => $"Latência: {s.MemoryDetail.LatencyNs:0.0} ns · Leitura: {s.MemoryDetail.ReadGBps:0.00} GB/s · Cópia: {s.MemoryDetail.CopyGBps:0.00} GB/s",
+        (_, not null) => $"Leitura: {s.DiskDetail.ReadMBps:0.0} MB/s · Escrita: {s.DiskDetail.WriteMBps:0.0} MB/s · {s.DiskDetail.RandomReadIops:0} IOPS · {s.DiskDetail.RandomReadLatencyUs:0} µs",
+        _ => $"CPU: {FormatOpt(s.CpuAvgPercent, "%")} ({s.CpuComputeScoreMs:0} ms) · RAM: {FormatOpt(s.RamUsedGb, " GB")} ({s.RamBandwidthMBps:0} MB/s) · Ping: {FormatOpt(s.NetworkPingAvgMs, " ms")}"
+    };
 
     static string FormatOpt(double? val, string unit) => val is double v ? $"{v:0.#}{unit}" : "Não disponível";
 

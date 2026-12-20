@@ -26,6 +26,19 @@
         <TextBlock Text="EXECUTANDO MEDIÇÕES REAIS" Style="{StaticResource Kicker}"/>
         <TextBlock x:Name="ProgressText" Text="Preparando..." Style="{StaticResource Body}" FontWeight="SemiBold" Margin="0,4,0,10"/>
         <ProgressBar IsIndeterminate="True" Height="6"/>
+        <Button Content="Cancelar medição" Style="{StaticResource Ghost}" HorizontalAlignment="Left" Margin="0,10,0,0" Click="OnCancel"/>
+      </StackPanel>
+    </Border>
+
+    <Border Style="{StaticResource StaticCard}">
+      <StackPanel>
+        <TextBlock Text="MEMÓRIA E DISCO" Style="{StaticResource Kicker}" Margin="0,0,0,6"/>
+        <TextBlock Text="Testes independentes de latência e transferência da RAM e de leitura e escrita de arquivos. O teste de disco usa 32 MiB temporários na pasta escolhida e inclui o cache do Windows."
+                   Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+        <StackPanel Orientation="Horizontal">
+          <Button x:Name="BtnMemory" Content="Medir memória" Style="{StaticResource Ghost}" Margin="0,0,8,0" Click="OnMeasureMemory"/>
+          <Button x:Name="BtnDisk" Content="Medir disco…" Style="{StaticResource Action}" Click="OnMeasureDisk"/>
+        </StackPanel>
       </StackPanel>
     </Border>
 

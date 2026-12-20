@@ -12,6 +12,28 @@ bool readOnlyMode = args.Contains("--readonly", StringComparer.OrdinalIgnoreCase
 var work = Path.Combine(AppContext.BaseDirectory, "autoteste-" + Guid.NewGuid().ToString("N"));
 int failures = 0;
 void Check(bool ok, string name) { Console.WriteLine((ok ? "  PASSOU  " : "  FALHOU  ") + name); if (!ok) failures++; }
+if (BenchmarkProcessTests.TryRunChild(args, out int childExit)) return childExit;
+if (args.Contains("--memory-disk-only", StringComparer.OrdinalIgnoreCase))
+{
+    await MemoryDiskBenchmarkTests.RunAsync(Check);
+    return failures == 0 ? 0 : 1;
+}
+if (args.Contains("--battery-only", StringComparer.OrdinalIgnoreCase))
+{
+    BatteryTests.Run(Check);
+    return failures == 0 ? 0 : 1;
+}
+if (args.Contains("--battery-live", StringComparer.OrdinalIgnoreCase))
+{
+    var result = Solaris.Hardware.BatteryReader.Read();
+    Console.WriteLine($"Consulta WMI disponível: {result.Available}; baterias informadas: {result.Batteries.Count}");
+    return result.Available ? 0 : 1;
+}
+if (args.Contains("--benchmark-process-only", StringComparer.OrdinalIgnoreCase))
+{
+    BenchmarkProcessTests.Run(Check);
+    return failures == 0 ? 0 : 1;
+}
 if (args.Contains("--release-catalog-only", StringComparer.OrdinalIgnoreCase))
 {
     ReleaseCatalogTests.Run(Check);
@@ -210,3 +232,5 @@ finally
 Console.WriteLine();
 Console.WriteLine(failures == 0 ? "TODOS OS TESTES PASSARAM" : $"{failures} TESTE(S) FALHARAM");
 return failures == 0 ? 0 : 1;
+
+

@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Solaris.Hardware;
 
@@ -32,6 +33,8 @@ public sealed class BenchmarkSnapshot
     public double? NetworkPingAvgMs { get; set; }
     public double? NetworkJitterMs { get; set; }
     public double? NetworkPacketLossPct { get; set; }
+    public MemoryBenchmarkResult? MemoryDetail { get; set; }
+    public DiskBenchmarkResult? DiskDetail { get; set; }
 }
 
 /// Seção 9: Coleta de métricas reais + testes controlados de CPU/RAM + comparação Antes/Depois.
@@ -39,34 +42,37 @@ public static class BenchmarkService
 {
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
-    public static async Task<BenchmarkSnapshot> RunAsync(string label, SystemInfo info, Action<string>? progress = null)
+    public static async Task<BenchmarkSnapshot> RunAsync(string label, SystemInfo info, Action<string>? progress = null,
+        CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         progress?.Invoke("Coletando amostras de CPU e RAM (tempo real)...");
         var reader = new MetricsReader();
-        reader.Read(); // primeira chamada inicializa GetSystemTimes
+        await Task.Run(reader.Read, cancellationToken).ConfigureAwait(false); // inicializa GetSystemTimes
         var cpuSamples = new List<double>();
         Sample? lastSample = null;
         for (int i = 0; i < 5; i++)
         {
-            await Task.Delay(350);
+            await Task.Delay(350, cancellationToken).ConfigureAwait(false);
             lastSample = reader.Read();
             if (lastSample.CpuPercent is double c) cpuSamples.Add(c);
         }
 
         progress?.Invoke("Executando teste de processamento de CPU...");
-        double cpuMs = await Task.Run(MeasureCpuComputeMs);
+        double cpuMs = await Task.Run(() => MeasureCpuComputeMs(cancellationToken), cancellationToken).ConfigureAwait(false);
 
         progress?.Invoke("Executando teste de transferência de memória RAM...");
-        double ramMBps = await Task.Run(MeasureRamBandwidthMBps);
+        double ramMBps = await Task.Run(() => MeasureRamBandwidthMBps(cancellationToken), cancellationToken).ConfigureAwait(false);
 
         progress?.Invoke("Consultando GPU e sensores disponíveis...");
-        var nv = await Task.Run(GpuAndNvidiaService.InspectNvidia);
+        var nv = await GpuAndNvidiaService.InspectNvidiaAsync(cancellationToken).ConfigureAwait(false);
 
         progress?.Invoke("Consultando tempo de inicialização do Windows...");
-        double? bootSec = await Task.Run(TryReadBootDurationSeconds);
+        double? bootSec = await TryReadBootDurationSecondsAsync(cancellationToken).ConfigureAwait(false);
 
         progress?.Invoke("Medindo latência e jitter de rede...");
-        var net = await NetworkDiagnosticsService.RunDiagnosticAsync("1.1.1.1", 6);
+        var net = await NetworkDiagnosticsService.RunDiagnosticAsync("1.1.1.1", 6, cancellationToken: cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
 
         return new BenchmarkSnapshot
         {
@@ -93,19 +99,23 @@ public static class BenchmarkService
         };
     }
 
-    static double MeasureCpuComputeMs()
+    static double MeasureCpuComputeMs(CancellationToken cancellationToken)
     {
         var sw = Stopwatch.StartNew();
         long acc = 0;
         for (int i = 1; i <= 40_000_000; i++)
+        {
+            if ((i & 0x3FFF) == 0) cancellationToken.ThrowIfCancellationRequested();
             acc += (i * 2654435761L) ^ (acc >> 3);
+        }
         sw.Stop();
         if (acc == 42) Debug.WriteLine(acc);
         return sw.Elapsed.TotalMilliseconds;
     }
 
-    static double MeasureRamBandwidthMBps()
+    static double MeasureRamBandwidthMBps(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         const int size = 32 * 1024 * 1024; // 32 MB
         var src = new byte[size];
         var dst = new byte[size];
@@ -115,14 +125,17 @@ public static class BenchmarkService
         var sw = Stopwatch.StartNew();
         const int passes = 12;
         for (int i = 0; i < passes; i++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
             Buffer.BlockCopy(src, 0, dst, 0, size);
+        }
         sw.Stop();
 
         double totalMb = (size / 1048576.0) * passes;
         return sw.Elapsed.TotalSeconds > 0 ? totalMb / sw.Elapsed.TotalSeconds : 0;
     }
 
-    static double? TryReadBootDurationSeconds()
+    static async Task<double?> TryReadBootDurationSecondsAsync(CancellationToken cancellationToken)
     {
         try
         {
@@ -139,16 +152,15 @@ public static class BenchmarkService
                 "/q:*[System[(EventID=100)]]", "/c:1", "/rd:true", "/f:xml"
             }) psi.ArgumentList.Add(a);
 
-            using var p = Process.Start(psi);
-            if (p == null) return null;
-            string xml = p.StandardOutput.ReadToEnd();
-            p.WaitForExit(5000);
-            if (p.ExitCode != 0 || string.IsNullOrWhiteSpace(xml)) return null;
+            var result = await BenchmarkProcess.RunAsync(psi, TimeSpan.FromSeconds(5), cancellationToken).ConfigureAwait(false);
+            string xml = result.Output;
+            if (result.ExitCode != 0 || string.IsNullOrWhiteSpace(xml)) return null;
 
             var m = Regex.Match(xml, @"<Data Name=['""]BootTime['""]>(\d+)</Data>", RegexOptions.IgnoreCase);
             if (m.Success && double.TryParse(m.Groups[1].Value, out double ms))
                 return Math.Round(ms / 1000.0, 2);
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
         catch { }
         return null;
     }

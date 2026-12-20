@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -18,6 +19,7 @@ public partial class HardwareView : UserControl
 {
     readonly MainWindow _window;
     readonly StringBuilder _report = new();
+    string _batteryReport = "== Bateria ==\nConsulta pendente.\n";
     TextBlock? _uptime, _ram, _ramUsage;
 
     public HardwareView(SystemInfo i, MainWindow window)
@@ -67,6 +69,9 @@ public partial class HardwareView : UserControl
         var diskPanel = AddCard("\uEDA2", "Armazenamento", "DISCOS");
         AddDriveRows(diskPanel);
 
+        var batteryPanel = AddCard("\uE850", "Bateria", "ENERGIA");
+        AddStaticRow(batteryPanel, "Estado", "Consultando Windows…");
+
         // 6. BIOS
         AddCard("\uE950", "BIOS / Firmware", "BIOS",
             ("Versão da BIOS", i.BiosVersion),
@@ -104,13 +109,44 @@ public partial class HardwareView : UserControl
         drvPanel.Children.Add(devBtn);
 
         bool first = true;
-        Loaded += (_, _) =>
+        Loaded += async (_, _) =>
         {
             if (!first) return;
             first = false;
             int idx = 0;
             foreach (UIElement child in Cards.Children) Fx.FadeIn(child, 55 * idx++, 300);
+            await LoadBatteryAsync(batteryPanel);
         };
+    }
+
+    async Task LoadBatteryAsync(StackPanel panel)
+    {
+        var result = await Task.Run(BatteryReader.Read);
+        panel.Children.Clear();
+        var report = new StringBuilder("== Bateria ==\n");
+        void Row(string key, string value)
+        {
+            AddStaticRow(panel, key, value);
+            report.AppendLine($"{key}: {value}");
+        }
+        if (!result.Available)
+            Row("Estado", "Consulta WMI indisponível");
+        else if (result.Batteries.Count == 0)
+            Row("Estado", "Nenhuma bateria informada pelo Windows");
+        else
+        {
+            foreach (var battery in result.Batteries)
+            {
+                Row("Bateria", battery.Name);
+                Row("Carga", battery.ChargePercent is int charge ? $"{charge}%" : SystemInfo.NA);
+                Row("Estado", battery.Status ?? SystemInfo.NA);
+                Row("Capacidade de projeto", battery.DesignCapacityMWh is long design ? $"{design} mWh" : SystemInfo.NA);
+                Row("Carga completa", battery.FullChargeCapacityMWh is long full ? $"{full} mWh" : SystemInfo.NA);
+                Row("Desgaste estimado", battery.WearPercent is double wear ? $"{wear:0.0}%" : SystemInfo.NA);
+                Row("Ciclos", battery.CycleCount?.ToString() ?? SystemInfo.NA);
+            }
+        }
+        _batteryReport = report.ToString();
     }
 
     static string FirstGpuName(string gpus)
@@ -249,7 +285,7 @@ public partial class HardwareView : UserControl
         }
     }
 
-    string BuildReport() => _report.ToString() + Environment.NewLine +
+    string BuildReport() => _report.ToString() + Environment.NewLine + _batteryReport + Environment.NewLine +
         "== Leituras atuais ==" + Environment.NewLine +
         $"RAM utilizável: {_ram?.Text ?? SystemInfo.NA}" + Environment.NewLine +
         $"Uso de RAM: {_ramUsage?.Text ?? SystemInfo.NA}" + Environment.NewLine +

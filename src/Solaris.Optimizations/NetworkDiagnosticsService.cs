@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Solaris.Optimizations;
@@ -69,7 +70,8 @@ public static class NetworkDiagnosticsService
         return list;
     }
 
-    public static async Task<PingReport> RunDiagnosticAsync(string host = "1.1.1.1", int count = 10, string dnsTestHost = "microsoft.com")
+    public static async Task<PingReport> RunDiagnosticAsync(string host = "1.1.1.1", int count = 10,
+        string dnsTestHost = "microsoft.com", CancellationToken cancellationToken = default)
     {
         var rtts = new List<double>();
         int received = 0;
@@ -77,28 +79,31 @@ public static class NetworkDiagnosticsService
         using var ping = new Ping();
         for (int i = 0; i < count; i++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                var reply = await ping.SendPingAsync(host, 2000);
+                var reply = await ping.SendPingAsync(host, TimeSpan.FromSeconds(2), cancellationToken: cancellationToken).ConfigureAwait(false);
                 if (reply.Status == IPStatus.Success)
                 {
                     received++;
                     rtts.Add(reply.RoundtripTime);
                 }
             }
-            catch { }
-            if (i < count - 1) await Task.Delay(120);
+            catch { cancellationToken.ThrowIfCancellationRequested(); }
+            cancellationToken.ThrowIfCancellationRequested();
+            if (i < count - 1) await Task.Delay(120, cancellationToken).ConfigureAwait(false);
         }
 
         double? dnsMs = null;
         try
         {
             var sw = Stopwatch.StartNew();
-            var addrs = await Dns.GetHostAddressesAsync(dnsTestHost);
+            var addrs = await Dns.GetHostAddressesAsync(dnsTestHost, cancellationToken).ConfigureAwait(false);
             sw.Stop();
             if (addrs.Length > 0) dnsMs = sw.Elapsed.TotalMilliseconds;
         }
-        catch { }
+        catch { cancellationToken.ThrowIfCancellationRequested(); }
+        cancellationToken.ThrowIfCancellationRequested();
 
         double loss = count > 0 ? 100.0 * (count - received) / count : 100.0;
         double? min = rtts.Count > 0 ? rtts.Min() : null;

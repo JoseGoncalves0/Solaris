@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Win32;
 
@@ -106,8 +107,11 @@ public static class GpuAndNvidiaService
         catch (Exception ex) { return new(false, "Erro ao alterar preferência de GPU: " + ex.Message); }
     }
 
-    public static NvidiaInfo InspectNvidia()
+    public static NvidiaInfo InspectNvidia() => InspectNvidiaAsync().GetAwaiter().GetResult();
+
+    public static async Task<NvidiaInfo> InspectNvidiaAsync(CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         string model = "Nenhuma GPU NVIDIA detectada";
         string winDriver = "Não disponível";
         string nvDriver = "Não disponível";
@@ -158,31 +162,29 @@ public static class GpuAndNvidiaService
                     "--format=csv,noheader,nounits"
                 }) psi.ArgumentList.Add(a);
 
-                using var p = Process.Start(psi);
-                if (p != null)
+                var result = await BenchmarkProcess.RunAsync(psi, TimeSpan.FromSeconds(5), cancellationToken).ConfigureAwait(false);
+                string outStr = result.Output.Trim();
+                if (result.ExitCode == 0 && !string.IsNullOrWhiteSpace(outStr))
                 {
-                    string outStr = p.StandardOutput.ReadToEnd().Trim();
-                    p.WaitForExit(5000);
-                    if (p.ExitCode == 0 && !string.IsNullOrWhiteSpace(outStr))
+                    var firstLine = outStr.Split('\n', StringSplitOptions.RemoveEmptyEntries)[0];
+                    var cols = firstLine.Split(',').Select(c => c.Trim()).ToArray();
+                    if (cols.Length >= 7)
                     {
-                        var firstLine = outStr.Split('\n', StringSplitOptions.RemoveEmptyEntries)[0];
-                        var cols = firstLine.Split(',').Select(c => c.Trim()).ToArray();
-                        if (cols.Length >= 7)
-                        {
-                            temp = FormatSmi(cols[0], " °C");
-                            load = FormatSmi(cols[1], "%");
-                            memUsed = FormatSmi(cols[2], " MB");
-                            memTotal = FormatSmi(cols[3], " MB");
-                            clock = FormatSmi(cols[4], " MHz");
-                            power = FormatSmi(cols[5], " W");
-                            pstate = cols[6].StartsWith("[N/A", StringComparison.OrdinalIgnoreCase) ? null : cols[6];
-                        }
+                        temp = FormatSmi(cols[0], " °C");
+                        load = FormatSmi(cols[1], "%");
+                        memUsed = FormatSmi(cols[2], " MB");
+                        memTotal = FormatSmi(cols[3], " MB");
+                        clock = FormatSmi(cols[4], " MHz");
+                        power = FormatSmi(cols[5], " W");
+                        pstate = cols[6].StartsWith("[N/A", StringComparison.OrdinalIgnoreCase) ? null : cols[6];
                     }
                 }
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
             catch { }
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         bool hasPanel = CheckControlPanel();
         return new NvidiaInfo(found, model, winDriver, nvDriver, drvDate, smiPath != null,
             temp, load, memUsed, memTotal, clock, power, pstate, hasPanel);
