@@ -11,18 +11,18 @@
         </Grid.ColumnDefinitions>
         <StackPanel Margin="0,0,24,0" VerticalAlignment="Center">
           <TextBlock Text="CENTRAL DE OTIMIZAÇÃO &amp; DIAGNÓSTICO" Style="{StaticResource Kicker}" Margin="0,0,0,4"/>
-          <TextBlock Text="Otimização" FontSize="28" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+          <TextBlock Text="Otimização" FontSize="28" FontWeight="SemiBold" Foreground="{DynamicResource Text}"/>
           <TextBlock Style="{StaticResource Label}" FontSize="13" Margin="0,6,0,12" TextWrapping="Wrap"
                      Text="Análise inteligente, perfis Gaming, diagnósticos reais de GPU, processos e rede. Cada ajuste salva backup antes e valida o resultado depois."/>
           <WrapPanel>
-            <Border Background="#12FFFFFF" BorderBrush="{StaticResource Stroke}" BorderThickness="1" CornerRadius="8" Padding="10,5" Margin="0,0,8,4">
-              <TextBlock x:Name="SummaryChecked" Text="0 verificados" FontSize="11.5" Foreground="{StaticResource TextSecondary}"/>
+            <Border Background="#12FFFFFF" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="8" Padding="10,5" Margin="0,0,8,4">
+              <TextBlock x:Name="SummaryChecked" Text="0 verificados" FontSize="11.5" Foreground="{DynamicResource TextSecondary}"/>
             </Border>
             <Border Background="#143DD68C" BorderBrush="#333DD68C" BorderThickness="1" CornerRadius="8" Padding="10,5" Margin="0,0,8,4">
-              <TextBlock x:Name="SummaryApplied" Text="0 aplicados" FontSize="11.5" Foreground="{StaticResource Ok}"/>
+              <TextBlock x:Name="SummaryApplied" Text="0 aplicados" FontSize="11.5" Foreground="{DynamicResource Ok}"/>
             </Border>
             <Border Background="#1458A6FF" BorderBrush="#3358A6FF" BorderThickness="1" CornerRadius="8" Padding="10,5" Margin="0,0,0,4">
-              <TextBlock x:Name="SummaryBackups" Text="0 backups ativos" FontSize="11.5" Foreground="{StaticResource Info}"/>
+              <TextBlock x:Name="SummaryBackups" Text="0 backups ativos" FontSize="11.5" Foreground="{DynamicResource Info}"/>
             </Border>
           </WrapPanel>
         </StackPanel>

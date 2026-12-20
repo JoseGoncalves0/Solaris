@@ -47,7 +47,7 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) =>
         {
             var hwnd = new WindowInteropHelper(this).Handle;
-            int dark = 1;
+            int dark = ThemeService.IsLight ? 0 : 1;
             DwmSetWindowAttribute(hwnd, 20, ref dark, sizeof(int));
             int round = 2; // DWMWCP_ROUND no Windows 11 (ignorado no Windows 10)
             DwmSetWindowAttribute(hwnd, 33, ref round, sizeof(int));
@@ -94,6 +94,7 @@ public partial class MainWindow : Window
                     Dispatcher.BeginInvoke(() =>
                     {
                         _monitoring?.UpdateTelemetry(snapshot);
+                        _dashboard?.UpdateTelemetry(snapshot);
                         _optimization?.UpdateProfileTelemetry(snapshot);
                     });
             };
@@ -229,6 +230,7 @@ public partial class MainWindow : Window
         if (page == null) return;
 
         Host.Content = page;
+        if (page == _dashboard) _dashboard?.RefreshHighlights();
         Scroller.ScrollToTop();
         Fx.PageEnter(page);
 
@@ -254,6 +256,17 @@ public partial class MainWindow : Window
             IndicatorMove.BeginAnimation(TranslateTransform.YProperty, null);
             IndicatorMove.Y = targetY;
         }
+    }
+
+    public void PlayThemeTransition()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd != IntPtr.Zero)
+        {
+            int dark = ThemeService.IsLight ? 0 : 1;
+            DwmSetWindowAttribute(hwnd, 20, ref dark, sizeof(int));
+        }
+        if (Host.Content is FrameworkElement page) Fx.PageEnter(page, 160);
     }
 
     public void ShowToast(string message, bool isError = false)

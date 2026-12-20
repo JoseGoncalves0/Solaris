@@ -8,7 +8,7 @@
         <TextBlock Text="SENSORES DE HARDWARE" Style="{StaticResource Kicker}"/>
         <TextBlock Text="Telemetria avançada" Style="{StaticResource Title}" FontSize="22" Margin="0,4,0,4"/>
         <TextBlock x:Name="SensorStatus" Text="Aguardando a primeira leitura…" Style="{StaticResource Subtitle}" TextWrapping="Wrap"/>
-        <UniformGrid Columns="4" Margin="0,12,0,0">
+        <c:AdaptivePanel MaxColumns="4" MinItemWidth="150" Margin="0,12,0,0">
           <Border Style="{StaticResource InnerBox}" Margin="0,0,5,0"><StackPanel>
             <TextBlock Text="TEMP. CPU" Style="{StaticResource Label}"/>
             <TextBlock x:Name="CpuTemp" Text="Indisponível" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Gold}"/>
@@ -25,7 +25,7 @@
             <TextBlock Text="VRAM DISPONÍVEL" Style="{StaticResource Label}"/>
             <TextBlock x:Name="VramFree" Text="Indisponível" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Gold}"/>
           </StackPanel></Border>
-        </UniformGrid>
+        </c:AdaptivePanel>
         <TextBlock x:Name="ClockPower" Text="Clocks e energia indisponíveis" Style="{StaticResource Subtitle}" TextWrapping="Wrap" Margin="0,10,0,0"/>
         <WrapPanel Margin="0,12,0,0">
           <TextBlock Text="Alertas de temperatura (°C)" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0,0,12,0"/>
@@ -62,7 +62,7 @@
             <DataGridTextColumn Header="Unidade" Binding="{Binding Unit}" Width="*"/>
           </DataGrid.Columns>
         </DataGrid>
-        <Expander Header="Amostras recentes" Foreground="{StaticResource Text}" Margin="0,12,0,0">
+        <Expander Header="Amostras recentes" Foreground="{DynamicResource Text}" Margin="0,12,0,0">
           <DataGrid x:Name="HistoryGrid" Height="180" IsReadOnly="True" CanUserAddRows="False" AutoGenerateColumns="False">
             <DataGrid.Columns>
               <DataGridTextColumn Header="Horário" Binding="{Binding Time}" Width="*"/>

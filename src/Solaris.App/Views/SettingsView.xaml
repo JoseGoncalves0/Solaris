@@ -12,6 +12,14 @@
     <Border Style="{StaticResource CardBox}">
       <StackPanel>
         <TextBlock Text="APARÊNCIA" Style="{StaticResource Kicker}"/>
+        <TextBlock Text="Modo de exibição" Style="{StaticResource Title}" FontSize="22" Margin="0,4,0,4"/>
+        <TextBlock Text="Escolha a composição clara ou escura da interface. A cor de destaque permanece disponível nos dois modos."
+                   Style="{StaticResource Subtitle}" Margin="0,0,0,6"/>
+        <WrapPanel Margin="0,0,0,16">
+          <RadioButton x:Name="DarkMode" Content="Escuro" GroupName="AppearanceMode" Style="{StaticResource Chip}" Click="OnMode"/>
+          <RadioButton x:Name="LightMode" Content="Claro" GroupName="AppearanceMode" Style="{StaticResource Chip}" Click="OnMode"/>
+        </WrapPanel>
+        <Border Height="1" Background="{DynamicResource Stroke}" Margin="0,0,0,16"/>
         <TextBlock Text="Cor do tema" Style="{StaticResource Title}" FontSize="22" Margin="0,4,0,4"/>
         <TextBlock Text="Escolha uma cor predefinida ou ajuste os canais RGB. A prévia é aplicada ao programa ao confirmar."
                    Style="{StaticResource Subtitle}" TextWrapping="Wrap"/>
@@ -62,7 +70,7 @@
             <TextBlock Text="Novidades" Style="{StaticResource Label}" FontWeight="SemiBold"/>
             <TextBox x:Name="ReleaseNotes" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="220"
                      VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="Transparent"
-                     Foreground="{StaticResource Text}"/>
+                     Foreground="{DynamicResource Text}"/>
           </StackPanel>
         </Border>
         <WrapPanel>
@@ -149,7 +157,7 @@
             <Ellipse Width="22" Height="22" Fill="{DynamicResource Solar}"/>
           </Grid>
           <StackPanel VerticalAlignment="Center">
-            <TextBlock Text="SOLARIS Control Center" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+            <TextBlock Text="SOLARIS Control Center" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Text}"/>
             <TextBlock Text="Versão 0.3.0  ·  Desenvolvido por sol" Style="{StaticResource Label}" Margin="0,3,0,0"/>
           </StackPanel>
         </StackPanel>

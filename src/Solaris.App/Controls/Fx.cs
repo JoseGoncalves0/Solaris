@@ -18,7 +18,7 @@ public static class Fx
     static void OnLift(DependencyObject o, DependencyPropertyChangedEventArgs e)
     {
         if (o is not FrameworkElement el || e.NewValue is not true) return;
-        el.MouseEnter += (_, _) => Move(el, -3);
+        el.MouseEnter += (_, _) => Move(el, -1);
         el.MouseLeave += (_, _) => Move(el, 0);
     }
 
@@ -43,6 +43,7 @@ public static class Fx
         if (!Enabled) return;
         var a = new DoubleAnimationUsingKeyFrames();
         a.KeyFrames.Add(new DiscreteDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        delayMs = Math.Clamp(delayMs, 0, 240);
         a.KeyFrames.Add(new DiscreteDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(delayMs))));
         a.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(delayMs + ms)),
             new CubicEase { EasingMode = EasingMode.EaseOut }));
@@ -51,7 +52,7 @@ public static class Fx
     }
 
     /// Transição suave de entrada de página (fade + leve deslocamento vertical).
-    public static void PageEnter(FrameworkElement el, int ms = 260)
+    public static void PageEnter(FrameworkElement el, int ms = 200)
     {
         el.BeginAnimation(UIElement.OpacityProperty, null);
         el.Opacity = 1;
@@ -73,7 +74,7 @@ public static class Fx
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
             FillBehavior = FillBehavior.Stop
         };
-        var slide = new DoubleAnimation(10, 0, TimeSpan.FromMilliseconds(ms))
+        var slide = new DoubleAnimation(5, 0, TimeSpan.FromMilliseconds(ms))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
             FillBehavior = FillBehavior.Stop

@@ -12,8 +12,8 @@
       <StackPanel VerticalAlignment="Center">
         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
           <TextBlock x:Name="Greeting" Text="Bem-vindo ao SOLARIS" Style="{StaticResource Kicker}"/>
-          <Border Background="#18FFFFFF" BorderBrush="{StaticResource Stroke}" BorderThickness="1" CornerRadius="6" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
-            <TextBlock x:Name="PcBadge" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}"/>
+          <Border Background="#18FFFFFF" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="6" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+            <TextBlock x:Name="PcBadge" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
           </Border>
         </StackPanel>
         <TextBlock x:Name="PcName" Style="{StaticResource Title}" Margin="0,0,0,4"/>
@@ -34,17 +34,17 @@
           <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
         <Grid Width="48" Height="48" VerticalAlignment="Center">
-          <Ellipse x:Name="Halo" Opacity="0.24" Fill="{StaticResource Muted}"/>
-          <Ellipse x:Name="Dot" Width="16" Height="16" Fill="{StaticResource Muted}"/>
+          <Ellipse x:Name="Halo" Opacity="0.24" Fill="{DynamicResource Muted}"/>
+          <Ellipse x:Name="Dot" Width="16" Height="16" Fill="{DynamicResource Muted}"/>
         </Grid>
         <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
           <StackPanel Orientation="Horizontal">
             <TextBlock Text="SAÚDE DO SISTEMA" Style="{StaticResource Kicker}" VerticalAlignment="Center"/>
             <Border x:Name="StatusPill" CornerRadius="6" Padding="8,2" Margin="10,0,0,0" Background="#1AFFFFFF">
-              <TextBlock x:Name="StatusPillText" Text="ANALISANDO" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Muted}"/>
+              <TextBlock x:Name="StatusPillText" Text="ANALISANDO" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Muted}"/>
             </Border>
           </StackPanel>
-          <TextBlock x:Name="Status" Text="Coletando leituras em tempo real..." FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource Text}" TextWrapping="Wrap" Margin="0,4,0,2"/>
+          <TextBlock x:Name="Status" Text="Coletando leituras em tempo real..." FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Text}" TextWrapping="Wrap" Margin="0,4,0,2"/>
           <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Text="Monitora picos sustentados de CPU (>90% por 30s), uso crítico de RAM (>90%) e disco do sistema (&lt;10% livre)."/>
         </StackPanel>
         <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
@@ -55,7 +55,7 @@
     </Border>
 
     <!-- Cards Principais de Telemetria -->
-    <UniformGrid Columns="3">
+    <c:AdaptivePanel MaxColumns="3" MinItemWidth="245">
       <!-- CPU -->
       <Border Style="{StaticResource CardBox}">
         <StackPanel>
@@ -73,7 +73,7 @@
 
           <c:RingGauge x:Name="CpuRing" Height="152" Margin="0,12,0,8" SubLabel="USO CPU"/>
           <c:AnimatedBar x:Name="CpuBar" Height="6" Margin="0,2,0,10" AutoWarningColors="True"/>
-          <TextBlock x:Name="CpuName" Style="{StaticResource Label}" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" TextAlignment="Center" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+          <TextBlock x:Name="CpuName" Style="{StaticResource Label}" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" TextAlignment="Center" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
           <c:LineChart x:Name="CpuChart" Height="56" Margin="0,12,0,0"/>
         </StackPanel>
       </Border>
@@ -95,7 +95,7 @@
 
           <c:RingGauge x:Name="RamRing" Height="152" Margin="0,12,0,8" SubLabel="MEMÓRIA"/>
           <c:AnimatedBar x:Name="RamBar" Height="6" Margin="0,2,0,10" AutoWarningColors="True"/>
-          <TextBlock x:Name="RamDetail" Style="{StaticResource Label}" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" TextAlignment="Center"/>
+          <TextBlock x:Name="RamDetail" Style="{StaticResource Label}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" TextAlignment="Center"/>
           <c:LineChart x:Name="RamChart" Height="56" Margin="0,12,0,0"/>
         </StackPanel>
       </Border>
@@ -105,7 +105,7 @@
         <StackPanel>
           <DockPanel>
             <Border DockPanel.Dock="Right" Background="#1A3DD68C" BorderBrush="#333DD68C" BorderThickness="1" CornerRadius="7" Padding="8,3" VerticalAlignment="Center">
-              <TextBlock x:Name="DiskBadge" Text="--%" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Ok}"/>
+              <TextBlock x:Name="DiskBadge" Text="--%" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Ok}"/>
             </Border>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
               <Border Style="{StaticResource IconBadge}" Width="32" Height="32" Margin="0,0,10,0">
@@ -117,7 +117,7 @@
 
           <c:RingGauge x:Name="DiskRing" Height="152" Margin="0,12,0,8" SubLabel="OCUPADO"/>
           <c:AnimatedBar x:Name="DiskBar" Height="6" Margin="0,2,0,10" AutoWarningColors="True"/>
-          <TextBlock x:Name="DiskDetail" Style="{StaticResource Label}" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" TextAlignment="Center"/>
+          <TextBlock x:Name="DiskDetail" Style="{StaticResource Label}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" TextAlignment="Center"/>
 
           <Border Style="{StaticResource InnerBox}" Margin="0,12,0,0">
             <Grid>
@@ -126,21 +126,21 @@
                 <ColumnDefinition Width="*"/>
               </Grid.ColumnDefinitions>
               <StackPanel>
-                <TextBlock Text="ESPAÇO USADO" FontSize="10" Foreground="{StaticResource Muted}"/>
-                <TextBlock x:Name="DiskUsedText" Text="--" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,2,0,0"/>
+                <TextBlock Text="ESPAÇO USADO" FontSize="10" Foreground="{DynamicResource Muted}"/>
+                <TextBlock x:Name="DiskUsedText" Text="--" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource Text}" Margin="0,2,0,0"/>
               </StackPanel>
               <StackPanel Grid.Column="1">
-                <TextBlock Text="ESPAÇO LIVRE" FontSize="10" Foreground="{StaticResource Muted}"/>
-                <TextBlock x:Name="DiskFreeText" Text="--" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource Ok}" Margin="0,2,0,0"/>
+                <TextBlock Text="ESPAÇO LIVRE" FontSize="10" Foreground="{DynamicResource Muted}"/>
+                <TextBlock x:Name="DiskFreeText" Text="--" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource Ok}" Margin="0,2,0,0"/>
               </StackPanel>
             </Grid>
           </Border>
         </StackPanel>
       </Border>
-    </UniformGrid>
+    </c:AdaptivePanel>
 
     <!-- Linha Inferior: GPU & Sensores + Resumo de Hardware -->
-    <UniformGrid Columns="2">
+    <c:AdaptivePanel MaxColumns="2" MinItemWidth="340">
       <!-- GPU e Temperaturas -->
       <Border Style="{StaticResource CardBox}">
         <StackPanel>
@@ -155,27 +155,27 @@
           </StackPanel>
 
           <UniformGrid Columns="3" Margin="0,4,0,0">
-            <Border Style="{StaticResource InnerBox}" Margin="0,0,6,0" ToolTip="Requer integração futura de leitura de GPU">
+            <Border Style="{StaticResource InnerBox}" Margin="0,0,6,0">
               <StackPanel>
-                <TextBlock Text="USO DA GPU" FontSize="10" Foreground="{StaticResource Muted}"/>
-                <TextBlock Text="Indisponível" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0"/>
+                <TextBlock Text="USO DA GPU" FontSize="10" Foreground="{DynamicResource Muted}"/>
+                <TextBlock x:Name="GpuLoadValue" Text="Indisponível" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0"/>
               </StackPanel>
             </Border>
             <Border Style="{StaticResource InnerBox}" Margin="3,0" ToolTip="Sensores térmicos dependem da integração com o LibreHardwareMonitor">
               <StackPanel>
-                <TextBlock Text="TEMP. CPU" FontSize="10" Foreground="{StaticResource Muted}"/>
-                <TextBlock Text="Indisponível" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0"/>
+                <TextBlock Text="TEMP. CPU" FontSize="10" Foreground="{DynamicResource Muted}"/>
+                <TextBlock x:Name="CpuTempValue" Text="Indisponível" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0"/>
               </StackPanel>
             </Border>
             <Border Style="{StaticResource InnerBox}" Margin="6,0,0,0" ToolTip="Sensores térmicos dependem da integração com o LibreHardwareMonitor">
               <StackPanel>
-                <TextBlock Text="TEMP. GPU" FontSize="10" Foreground="{StaticResource Muted}"/>
-                <TextBlock Text="Indisponível" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0"/>
+                <TextBlock Text="TEMP. GPU" FontSize="10" Foreground="{DynamicResource Muted}"/>
+                <TextBlock x:Name="GpuTempValue" Text="Indisponível" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0"/>
               </StackPanel>
             </Border>
           </UniformGrid>
 
-          <TextBlock Text="Leitura térmica e carga de GPU aguardam integração do módulo de sensores." Style="{StaticResource Label}" Margin="0,12,0,0" TextWrapping="Wrap"/>
+          <TextBlock x:Name="VramValue" Text="VRAM disponível · Indisponível" Style="{StaticResource Label}" Margin="0,12,0,0" TextWrapping="Wrap"/>
         </StackPanel>
       </Border>
 
@@ -195,31 +195,37 @@
           <UniformGrid Columns="2">
             <Border Style="{StaticResource InnerBox}" Margin="0,0,6,8">
               <StackPanel>
-                <TextBlock Text="NÚCLEOS / THREADS" FontSize="10" Foreground="{StaticResource Muted}"/>
-                <TextBlock x:Name="CoresSummary" Text="--" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,3,0,0"/>
+                <TextBlock Text="NÚCLEOS / THREADS" FontSize="10" Foreground="{DynamicResource Muted}"/>
+                <TextBlock x:Name="CoresSummary" Text="--" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource Text}" Margin="0,3,0,0"/>
               </StackPanel>
             </Border>
             <Border Style="{StaticResource InnerBox}" Margin="6,0,0,8">
               <StackPanel>
-                <TextBlock Text="FREQUÊNCIA BASE" FontSize="10" Foreground="{StaticResource Muted}"/>
-                <TextBlock x:Name="ClockSummary" Text="--" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,3,0,0"/>
+                <TextBlock Text="FREQUÊNCIA BASE" FontSize="10" Foreground="{DynamicResource Muted}"/>
+                <TextBlock x:Name="ClockSummary" Text="--" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource Text}" Margin="0,3,0,0"/>
               </StackPanel>
             </Border>
             <Border Style="{StaticResource InnerBox}" Margin="0,0,6,0">
               <StackPanel>
-                <TextBlock Text="PLACA-MÃE" FontSize="10" Foreground="{StaticResource Muted}"/>
-                <TextBlock x:Name="BoardSummary" Text="--" FontSize="13" FontWeight="Medium" Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                <TextBlock Text="PLACA-MÃE" FontSize="10" Foreground="{DynamicResource Muted}"/>
+                <TextBlock x:Name="BoardSummary" Text="--" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource Text}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
               </StackPanel>
             </Border>
             <Border Style="{StaticResource InnerBox}" Margin="6,0,0,0">
               <StackPanel>
-                <TextBlock Text="BIOS / ARQUITETURA" FontSize="10" Foreground="{StaticResource Muted}"/>
-                <TextBlock x:Name="BiosSummary" Text="--" FontSize="13" FontWeight="Medium" Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                <TextBlock Text="BIOS / ARQUITETURA" FontSize="10" Foreground="{DynamicResource Muted}"/>
+                <TextBlock x:Name="BiosSummary" Text="--" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource Text}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
               </StackPanel>
             </Border>
           </UniformGrid>
         </StackPanel>
       </Border>
-    </UniformGrid>
+    </c:AdaptivePanel>
+    <Border Style="{StaticResource StaticCard}">
+      <StackPanel>
+        <TextBlock Text="ÚLTIMA MEDIÇÃO" Style="{StaticResource Kicker}"/>
+        <TextBlock x:Name="LatestBenchmark" Text="Nenhum benchmark salvo." Style="{StaticResource Body}" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
   </StackPanel>
 </UserControl>

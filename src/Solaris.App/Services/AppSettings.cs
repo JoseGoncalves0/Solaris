@@ -9,6 +9,18 @@ public static class AppSettings
 {
     static string Flag => Path.Combine(AppPaths.Data, "sem-animacoes");
     static string AccentPath => Path.Combine(AppPaths.Data, "aparencia.hex");
+    static string ModePath => Path.Combine(AppPaths.Data, "aparencia.modo");
+    public static bool ReadLightMode()
+    {
+        try { return File.Exists(ModePath) && File.ReadAllText(ModePath).Trim() == "claro"; }
+        catch (IOException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
+    }
+    public static void SaveLightMode(bool light)
+    {
+        Directory.CreateDirectory(AppPaths.Data);
+        File.WriteAllText(ModePath, light ? "claro" : "escuro");
+    }
     public static string ReadAccent() => AccentPreferences.Load(AccentPath);
     public static void SaveAccent(string hex) => AccentPreferences.Save(AccentPath, hex);
 

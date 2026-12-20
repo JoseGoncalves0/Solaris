@@ -1,5 +1,5 @@
 <UserControl x:Class="Solaris.App.Views.HardwareView"
-             xmlns:views="clr-namespace:Solaris.App.Views"
+             xmlns:views="clr-namespace:Solaris.App.Views" xmlns:c="clr-namespace:Solaris.App.Controls"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <StackPanel x:Name="Root">
@@ -21,10 +21,10 @@
     </Grid>
 
     <!-- Faixa de Resumo Rápido -->
-    <UniformGrid x:Name="SummaryStrip" Columns="4" Margin="0,0,0,4"/>
+    <c:AdaptivePanel x:Name="SummaryStrip" MaxColumns="4" MinItemWidth="175" Margin="0,0,0,4"/>
 
     <!-- Grade de Cards de Diagnóstico -->
-    <UniformGrid x:Name="Cards" Columns="2"/>
+    <c:AdaptivePanel x:Name="Cards" MaxColumns="2" MinItemWidth="340"/>
     <views:DeviceInventoryView Margin="0,12,0,0"/>
   </StackPanel>
 </UserControl>

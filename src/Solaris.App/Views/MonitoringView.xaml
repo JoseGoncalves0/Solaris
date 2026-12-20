@@ -14,8 +14,8 @@
           <TextBlock Text="TELEMETRIA DO SISTEMA" Style="{StaticResource Kicker}"/>
           <Border Background="#183DD68C" BorderBrush="#333DD68C" BorderThickness="1" CornerRadius="6" Padding="8,2" Margin="10,0,0,0">
             <StackPanel Orientation="Horizontal">
-              <Ellipse Width="6" Height="6" Fill="{StaticResource Ok}" Margin="0,0,5,0" VerticalAlignment="Center"/>
-              <TextBlock Text="AO VIVO · 1s" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Ok}"/>
+              <Ellipse Width="6" Height="6" Fill="{DynamicResource Ok}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+              <TextBlock Text="AO VIVO · 1s" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Ok}"/>
             </StackPanel>
           </Border>
         </StackPanel>
@@ -23,7 +23,7 @@
         <TextBlock Text="Leituras reais obtidas pela API do Windows a cada segundo. Passe o mouse sobre os gráficos para inspecionar amostras." Style="{StaticResource Subtitle}" Margin="0"/>
       </StackPanel>
 
-      <Border Grid.Column="1" VerticalAlignment="Center" Background="#101016" BorderBrush="{StaticResource Stroke}" BorderThickness="1" CornerRadius="12" Padding="5,5,0,0">
+      <Border Grid.Column="1" VerticalAlignment="Center" Background="{DynamicResource SurfaceInset}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="12" Padding="5,5,0,0">
         <WrapPanel>
           <RadioButton x:Name="OneMinute" GroupName="Range" Content="1 minuto" IsChecked="True" Margin="0,0,5,5" Checked="OnRange"/>
           <RadioButton x:Name="FiveMinutes" GroupName="Range" Content="5 minutos" Margin="0,0,5,5" Checked="OnRange"/>
@@ -32,7 +32,7 @@
     </Grid>
 
     <!-- Resumo Instantâneo -->
-    <UniformGrid Columns="3">
+    <c:AdaptivePanel MaxColumns="3" MinItemWidth="230">
       <Border Style="{StaticResource CardBox}">
         <Grid>
           <Grid.ColumnDefinitions>
@@ -80,14 +80,14 @@
           <c:RingGauge x:Name="DiskRing" Grid.Column="1" Width="76" Height="76"/>
         </Grid>
       </Border>
-    </UniformGrid>
+    </c:AdaptivePanel>
 
     <!-- Gráfico Detalhado CPU -->
     <Border Style="{StaticResource StaticCard}">
       <StackPanel>
         <DockPanel Margin="0,0,0,12">
           <Border DockPanel.Dock="Right" Style="{StaticResource InnerBox}" Padding="12,6" VerticalAlignment="Center">
-            <TextBlock x:Name="CpuStats" Text="Aguardando amostras..." Style="{StaticResource Label}" Foreground="{StaticResource TextSecondary}"/>
+            <TextBlock x:Name="CpuStats" Text="Aguardando amostras..." Style="{StaticResource Label}" Foreground="{DynamicResource TextSecondary}"/>
           </Border>
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <Border Style="{StaticResource IconBadge}" Width="34" Height="34" Margin="0,0,12,0">
@@ -108,7 +108,7 @@
       <StackPanel>
         <DockPanel Margin="0,0,0,12">
           <Border DockPanel.Dock="Right" Style="{StaticResource InnerBox}" Padding="12,6" VerticalAlignment="Center">
-            <TextBlock x:Name="RamStats" Text="Aguardando amostras..." Style="{StaticResource Label}" Foreground="{StaticResource TextSecondary}"/>
+            <TextBlock x:Name="RamStats" Text="Aguardando amostras..." Style="{StaticResource Label}" Foreground="{DynamicResource TextSecondary}"/>
           </Border>
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <Border Style="{StaticResource IconBadge}" Width="34" Height="34" Margin="0,0,12,0">

@@ -22,6 +22,8 @@ public partial class SettingsView : UserControl
     {
         _window = window;
         InitializeComponent();
+        DarkMode.IsChecked = !ThemeService.IsLight;
+        LightMode.IsChecked = ThemeService.IsLight;
         SetDraft(ThemeService.CurrentHex);
         InstalledRelease.Text = "Versão instalada · " + ReleaseCatalog.InstalledVersion;
         DataPath.Text = AppPaths.Data;
@@ -37,6 +39,24 @@ public partial class SettingsView : UserControl
             int i = 0;
             foreach (UIElement child in Root.Children) Fx.FadeIn(child, 70 * i++, 300);
         };
+    }
+
+    void OnMode(object sender, RoutedEventArgs e)
+    {
+        bool light = sender == LightMode;
+        try
+        {
+            AppSettings.SaveLightMode(light);
+            ThemeService.ApplyMode(light);
+            _window.PlayThemeTransition();
+            _window.ShowToast(light ? "Tema claro aplicado." : "Tema escuro aplicado.");
+        }
+        catch (Exception ex)
+        {
+            DarkMode.IsChecked = !ThemeService.IsLight;
+            LightMode.IsChecked = ThemeService.IsLight;
+            _window.ShowToast("Não foi possível salvar o tema: " + ex.Message, true);
+        }
     }
 
     void OnAnimations(object sender, RoutedEventArgs e)

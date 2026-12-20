@@ -1,83 +1,117 @@
-# SOLARIS
+<div align="center">
+  <img src="docs/branding/solaris-banner.svg" alt="SOLARIS Control Center" width="100%"/>
 
-Central desktop de diagnóstico, monitoramento e manutenção do Windows. A versão **0.3.0** reúne informações do computador, ferramentas de análise e ajustes opcionais em uma interface WPF.
+  <p>Central desktop de monitoramento, diagnóstico e manutenção para Windows.</p>
+  <p>
+    <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4"/>
+    <img alt="WPF" src="https://img.shields.io/badge/interface-WPF-4274C5"/>
+    <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-0078D4"/>
+    <img alt="Versão 0.3.0" src="https://img.shields.io/badge/versão-0.3.0-FF7A1A"/>
+  </p>
+</div>
 
-## Recursos
+---
 
-- **Dashboard e Meu Hardware** apresentam o inventário do computador e os dados identificados pelo Windows.
-- **Monitoramento** exibe métricas e gráficos conforme a disponibilidade dos sensores. A leitura de temperatura, ventoinhas e outros sensores depende do hardware e das permissões disponíveis.
-- **Smart Scan** reúne a análise inicial do computador e informações para orientar a manutenção.
-- **Otimização** organiza ajustes do Windows com backup e reversão pelo motor existente. A aplicação de determinados ajustes solicita elevação.
-- **Gaming Mode** reúne opções voltadas ao uso em jogos. O **Smart Profile** usa o inventário para apresentar recomendações compatíveis com os dados disponíveis.
-- **Diagnóstico e ferramentas** oferecem consultas e utilitários integrados à interface.
-- **Driver Center** apresenta o inventário de dispositivos. Atualizações e restauração de drivers permanecem em desenvolvimento.
-- **Aparência** permite escolher uma cor predefinida ou personalizada, visualizar e aplicar o tema imediatamente. A preferência é salva localmente.
+[Sobre](#sobre-o-solaris) · [Recursos](#funcionalidades) · [Galeria](#capturas-de-tela) · [Instalação](#instalação) · [Desenvolvimento](#desenvolvimento) · [Estado](#estado-do-projeto)
+
+## Sobre o SOLARIS
+
+O SOLARIS reúne informações de hardware, telemetria e ferramentas de manutenção em uma interface WPF. Seu objetivo é facilitar a leitura do estado do computador e reunir medições e opções de manutenção em um só lugar.
+
+## Funcionalidades
+
+| Área | Recursos disponíveis |
+| --- | --- |
+| Visão geral | Resumo do computador, indicadores de CPU, RAM, armazenamento e estado geral |
+| Hardware | Informações de CPU, GPU, placa-mãe, discos, dispositivos e bateria quando informada pelo Windows |
+| Monitoramento | Gráficos de utilização e sensores disponíveis, incluindo temperaturas e memória de GPU quando fornecidas pelo hardware |
+| Benchmarks | Comparativo do sistema, testes de memória e disco e histórico local |
+| Manutenção | Smart Scan, perfis de ajustes, ferramentas e opções de otimização existentes |
+| Driver Center | Consulta do inventário de dispositivos; atualização e restauração de drivers permanecem em desenvolvimento |
+| Aparência | Temas claro e escuro, cor de destaque e opção de animações |
+| Atualizações | Consulta manual de versões e notas; instalação automática ainda indisponível |
+
+## Capturas de tela
+
+A galeria está preparada para receber capturas reais.
+
+| Tela | Captura |
+| --- | --- |
+| Dashboard | Pendente |
+| Meu Hardware | Pendente |
+| Monitoramento | Pendente |
+| Benchmark | Pendente |
+
+Consulte [a organização da galeria](docs/screenshots/README.md) para adicionar imagens.
 
 ## Tecnologias
 
-C#, .NET 10 e WPF para Windows. O projeto utiliza serviços de hardware e telemetria, incluindo consultas ao Windows e integração com LibreHardwareMonitor.
-
-## Estrutura
-
-| Diretório | Conteúdo |
-| --- | --- |
-| src/Solaris.App | Interface WPF e preferências |
-| src/Solaris.Hardware | Inventário e telemetria |
-| src/Solaris.Optimizations | Catálogo e motor de ajustes |
-| src/Solaris.Elevated | Processo auxiliar para operações administrativas existentes |
-| tests/Solaris.Tests | Testes automatizados |
-| docs/original | Material legado preservado |
+- C# e .NET 10
+- Windows Presentation Foundation
+- LibreHardwareMonitorLib e System.Management
+- APIs do Windows para informações e métricas do sistema
 
 ## Requisitos
 
-Windows 10 ou 11 e SDK do .NET 10 para desenvolvimento. Algumas leituras exigem suporte do fabricante ou permissões adicionais. Valores indisponíveis dependem dos sensores expostos ao sistema.
+- Windows 10 ou 11 de 64 bits compatível com .NET 10.
+- Para desenvolvimento, SDK do .NET 10.
+- Leituras avançadas dependem dos sensores e das permissões disponíveis no computador.
 
-## Compilação
+A compatibilidade de cada combinação de hardware e versão do Windows requer validação própria.
 
-Na raiz desta versão, execute:
+## Instalação
 
-~~~powershell
-dotnet build src/Solaris.App/Solaris.App.csproj -m:1
-dotnet build tests/Solaris.Tests/Solaris.Tests.csproj -m:1
-~~~
+Quando receber um instalador validado, execute-o e siga o assistente. Abra o SOLARIS pelo menu Iniciar. Para desinstalar, utilize Aplicativos instalados nas Configurações do Windows e confira a opção referente aos dados locais.
 
-Para iniciar a interface durante o desenvolvimento:
+A preparação dos artefatos e as verificações de distribuição estão descritas na [documentação de distribuição](docs/distribution/README.md). A disponibilidade de uma release publicada não é garantida por este repositório.
 
-~~~powershell
+## Desenvolvimento
+
+Obtenha o código e abra a solução no Visual Studio com suporte ao .NET 10 ou use o terminal.
+
+```powershell
+git clone https://github.com/JoseGoncalves0/Solaris.git
+cd Solaris
+dotnet build SOLARIS.sln -c Release -m:1
 dotnet run --project src/Solaris.App/Solaris.App.csproj
-~~~
+```
 
-Os scripts existentes compilar.bat e testar.bat mantêm seus fluxos próprios. Para executar apenas os testes de tema:
+Os testes focados podem ser executados assim
 
-~~~powershell
+```powershell
 dotnet run --project tests/Solaris.Tests/Solaris.Tests.csproj -- --theme-only
-~~~
+dotnet run --project tests/Solaris.Tests/Solaris.Tests.csproj -- --memory-disk-only
+dotnet run --project tests/Solaris.Tests/Solaris.Tests.csproj -- --battery-only
+```
 
-## Permissões e dados locais
+Os scripts compilar.bat e testar.bat possuem fluxos próprios. Consulte o histórico e a documentação antes de executar testes que alterem o ambiente.
 
-A interface pode ser aberta sem privilégios administrativos. Ajustes que exigem elevação solicitam autorização do Windows. Na árvore de desenvolvimento, os dados ficam em config/dados por computador e usuário. Na distribuição, ficam em %LOCALAPPDATA%\SOLARIS. Preserve os dados enquanto houver ajustes aplicados.
+## Estrutura do projeto
+
+| Diretório | Finalidade |
+| --- | --- |
+| `src/Solaris.App` | Aplicação WPF, páginas e preferências |
+| `src/Solaris.Hardware` | Inventário e telemetria |
+| `src/Solaris.Optimizations` | Serviços de manutenção e benchmarks |
+| `src/Solaris.Elevated` | Auxiliar separado para operações que exigem elevação |
+| `tests/Solaris.Tests` | Autotestes |
+| `installer` e `scripts` | Preparação da distribuição |
+| `docs` | Arquitetura, distribuição e documentação complementar |
 
 ## Estado do projeto
 
-O desenvolvimento continua na versão 0.3.0. Consulte PROGRESSO_PROJETO.md para resultados de compilação, testes e validação no Windows. Dados locais e artefatos de compilação são excluídos do controle de versão.
+A versão em desenvolvimento é **0.3.0**. A consulta de versões está disponível. Download e instalação automática de atualizações permanecem em desenvolvimento. A disponibilidade de sensores varia por equipamento.
 
-Desenvolvido por **sol**.
+Consulte [PROGRESSO_PROJETO.md](PROGRESSO_PROJETO.md), o [histórico de versões](CHANGELOG.md) e a [arquitetura](docs/architecture/README.md).
 
-## Distribuição
+## Contribuição
 
-Consulte [a documentação de distribuição](docs/distribution/README.md) para publicar a aplicação autocontida e compilar o instalador. O atualizador automático permanece em desenvolvimento.
+Para propor uma mudança, descreva o problema, mantenha alterações pequenas e inclua testes adequados. Preserve a separação entre interface e serviços. Compile em Release e registre limitações de validação.
 
-## Estado da distribuição
+## Licença
 
-A publicação autocontida win-x64 foi produzida anteriormente. O roteiro Inno Setup existe em installer/SOLARIS.iss, mas o instalador executável ainda não foi gerado. A comparação de versões e a migração de dados têm testes automatizados. O SOLARIS UPDATE consulta releases manualmente e ainda não instala versões.
+Não foi identificado um arquivo de licença do projeto nesta árvore. A definição dos termos de uso e contribuição permanece a cargo do titular.
 
-Consulte [a documentação de distribuição](docs/distribution/README.md) para o estado das validações e as pendências.
+## Avisos
 
-## Documentação adicional
-
-- [Arquitetura](docs/architecture/README.md)
-- [Histórico de versões](CHANGELOG.md)
-- [Distribuição e instalação](docs/distribution/README.md)
-- [Preparação do repositório](docs/publication/README.md)
-
-O SOLARIS UPDATE consulta versões manualmente em Configurações. Download e instalação de atualizações ainda não estão disponíveis. As publicações locais anteriores podem anteceder o código atual.
+Alguns ajustes solicitam autorização administrativa do Windows. Revise as opções antes de aplicá-las e preserve os dados necessários à reversão. Os benchmarks geram carga temporária; o teste de disco cria um arquivo temporário na pasta escolhida e inclui o cache do Windows. Sensores indisponíveis são indicados na interface.

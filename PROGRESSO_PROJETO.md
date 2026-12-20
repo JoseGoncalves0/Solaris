@@ -326,3 +326,14 @@ Autoteste `--readonly` (39 verificações cobrindo lista fechada do `Solaris.Ele
 - A solução completa, a instalação e o workflow remoto não foram executados nesta etapa.
 - Apenas .gitattributes está rastreado. O commit local e a branch remota consultada permanecem em 2af9ca20e9d1b58684e87bd92c356948e398115e.
 - A auditoria de credenciais e a revisão especializada das operações de segurança permanecem pendentes.
+
+## Redesign visual e documentação
+
+- Janela principal, estilos compartilhados, grades adaptáveis, dashboard e cartões de benchmark receberam atualização visual.
+- Temas claro e escuro são selecionáveis em Configurações e salvos localmente. A cor de destaque permanece configurável.
+- O dashboard apresenta sensores disponíveis e a última medição salva.
+- README reorganizado com banner próprio e espaço para capturas reais em docs/screenshots.
+- Compilação Release e testes focados de tema, memória/disco, bateria e processos de benchmark foram executados. A consulta NuGet gerou avisos de conectividade.
+- A navegação visual da compilação atual e as escalas de DPI ainda precisam de validação interativa. A tentativa de abertura visual não expôs uma janela da compilação de desenvolvimento.
+- O teste --visual-resources-only carregou e organizou Dashboard, Monitoramento, Meu Hardware, Driver Center, Benchmark, Ferramentas e Configurações nos dois temas. A página de Otimização foi compilada, sem inicializar seus serviços no teste visual.
+- A validação interativa da navegação, das animações e de DPI permanece pendente.

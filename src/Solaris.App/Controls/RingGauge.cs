@@ -33,7 +33,19 @@ public sealed class RingGauge : FrameworkElement
         SubTypeface = new Typeface(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
     }
 
-    public RingGauge() => SetResourceReference(AccentColorProperty, "GoldColor");
+    public static readonly DependencyProperty LabelBrushProperty = DependencyProperty.Register(
+        "LabelBrush", typeof(Brush), typeof(RingGauge),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty TrackProperty = DependencyProperty.Register(
+        "Track", typeof(Brush), typeof(RingGauge),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public RingGauge()
+    {
+        SetResourceReference(AccentColorProperty, "GoldColor");
+        SetResourceReference(LabelBrushProperty, "Text");
+        SetResourceReference(TrackProperty, "GaugeTrack");
+    }
 
     public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
         nameof(Value), typeof(double), typeof(RingGauge),
@@ -97,9 +109,7 @@ public sealed class RingGauge : FrameworkElement
                   : AccentColor ?? Color.FromRgb(0xF5, 0xB9, 0x42);
 
         // Trilha de fundo e anel interno de instrumento
-        dc.DrawEllipse(null, new Pen(TrackBrush, t), c, r, r);
-        if (r - t > 14)
-            dc.DrawEllipse(null, new Pen(InnerRingBrush, 1), c, r - t * 0.85, r - t * 0.85);
+        dc.DrawEllipse(null, new Pen((Brush?)GetValue(TrackProperty) ?? TrackBrush, t), c, r, r);
 
         if (_hasValue && v > 0.4)
         {
@@ -130,7 +140,7 @@ public sealed class RingGauge : FrameworkElement
             FlowDirection.LeftToRight,
             ValueTypeface,
             size * (hasSub ? 0.21 : 0.23),
-            TextBrush,
+            (Brush?)GetValue(LabelBrushProperty) ?? TextBrush,
             dpi);
 
         if (hasSub)
@@ -141,7 +151,7 @@ public sealed class RingGauge : FrameworkElement
                 FlowDirection.LeftToRight,
                 SubTypeface,
                 Math.Max(9.5, size * 0.075),
-                SubTextBrush,
+                (Brush)TryFindResource("Muted") ?? SubTextBrush,
                 dpi);
             double totalH = text.Height + subText.Height - 2;
             dc.DrawText(text, new Point(c.X - text.Width / 2, c.Y - totalH / 2 - 2));

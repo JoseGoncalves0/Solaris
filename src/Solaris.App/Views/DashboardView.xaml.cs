@@ -5,6 +5,10 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using Solaris.App.Controls;
 using Solaris.Hardware;
+using Solaris.App.Services;
+using Solaris.Optimizations;
+using System.Linq;
+using System.IO;
 
 namespace Solaris.App.Views;
 
@@ -57,6 +61,35 @@ public partial class DashboardView : UserControl
 
     void OnOptimize(object sender, RoutedEventArgs e) => _openOptimizer();
     void OnMonitoring(object sender, RoutedEventArgs e) => _openMonitoring();
+
+    public void UpdateTelemetry(HardwareSnapshot snapshot)
+    {
+        string Format(SensorReading? value) => value == null ? "Indisponível" : $"{value.Value:0.#} {value.Unit}";
+        var cpu = SensorSelection.Find(snapshot.Sensors, TelemetryGroup.Cpu, TelemetryKind.Temperature, "Package", "Tctl/Tdie", "Tdie");
+        var gpu = SensorSelection.Find(snapshot.Sensors, TelemetryGroup.Gpu, TelemetryKind.Temperature, "GPU Core", "GPU Temperature");
+        var load = SensorSelection.FindNamed(snapshot.Sensors, TelemetryGroup.Gpu, TelemetryKind.Load, "GPU Core", "GPU Load", "Uso GPU", "D3D 3D");
+        string? id = gpu?.HardwareId ?? load?.HardwareId;
+        double? free = id == null ? null : SensorSelection.AvailableMemoryMb(snapshot.Sensors, id);
+        CpuTempValue.Text = Format(cpu);
+        GpuTempValue.Text = Format(gpu);
+        GpuLoadValue.Text = Format(load);
+        VramValue.Text = free is double mb ? $"VRAM disponível · {mb:0} MB" : "VRAM disponível · Indisponível";
+    }
+
+    public void RefreshHighlights()
+    {
+        BenchmarkSnapshot? last;
+        try { last = BenchmarkService.LoadSnapshots(AppPaths.Data).FirstOrDefault(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LatestBenchmark.Text = "Histórico de benchmarks indisponível.";
+            return;
+        }
+        if (last == null) { LatestBenchmark.Text = "Nenhum benchmark salvo."; return; }
+        string detail = last.MemoryDetail is { } memory ? $"Latência RAM {memory.LatencyNs:0.0} ns" :
+            last.DiskDetail is { } disk ? $"Leitura {disk.ReadMBps:0.0} MB/s" : $"CPU {last.CpuComputeScoreMs:0.0} ms";
+        LatestBenchmark.Text = $"{last.Label} · {last.Timestamp:dd/MM/yyyy HH:mm} · {detail}";
+    }
 
     public void Update(Sample s)
     {

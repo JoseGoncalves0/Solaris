@@ -10,7 +10,7 @@ public partial class App : Application
         string? migrationMessage = AppPaths.CopyLegacyData();
         if (migrationMessage != null) MessageBox.Show(migrationMessage, "SOLARIS", MessageBoxButton.OK, MessageBoxImage.Warning);
         AppSettings.Load();
-        ThemeService.Apply(AppSettings.ReadAccent());
+        ThemeService.Apply(AppSettings.ReadAccent(), AppSettings.ReadLightMode());
         base.OnStartup(e);
     }
 }

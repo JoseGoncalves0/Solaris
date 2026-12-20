@@ -61,6 +61,9 @@ public sealed class LineChart : FrameworkElement
         nameof(Stroke), typeof(Color), typeof(LineChart),
         new FrameworkPropertyMetadata(Color.FromRgb(0xFF, 0x7A, 0x1A), FrameworkPropertyMetadataOptions.AffectsRender));
     public Color Stroke { get => (Color)GetValue(StrokeProperty); set => SetValue(StrokeProperty, value); }
+    public static readonly DependencyProperty GridBrushProperty = DependencyProperty.Register(
+        "GridBrush", typeof(Brush), typeof(LineChart),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
     public bool ShowAxisLabels { get; set; }
     public bool ShowAverageLine { get; set; }
     public bool Interactive { get; set; }
@@ -71,6 +74,7 @@ public sealed class LineChart : FrameworkElement
     public LineChart()
     {
         SetResourceReference(StrokeProperty, "AccentColor");
+        SetResourceReference(GridBrushProperty, "ChartGrid");
         MouseMove += (_, e) =>
         {
             if (!Interactive) return;
@@ -128,7 +132,7 @@ public sealed class LineChart : FrameworkElement
         for (int i = 0; i <= 4; i++)
         {
             double y = h * i / 4;
-            dc.DrawLine(GridPen, new Point(leftPad, y), new Point(w, y));
+            dc.DrawLine(GetValue(GridBrushProperty) is Brush grid ? new Pen(grid, 1) : GridPen, new Point(leftPad, y), new Point(w, y));
         }
 
         if (ShowAxisLabels)
@@ -210,6 +214,7 @@ public sealed class LineChart : FrameworkElement
                         LabelTypeface, 11, TooltipTextBrush, VisualTreeHelper.GetDpi(this).PixelsPerDip);
 
                     double boxW = ft.Width + 16, boxH = ft.Height + 8;
+                    if (w - boxW - 4 < leftPad + 4) { dc.Pop(); return; }
                     double boxX = Math.Clamp(pt.X - boxW / 2, leftPad + 4, w - boxW - 4);
                     double boxY = pt.Y - boxH - 10;
                     if (boxY < 2) boxY = Math.Min(h - boxH - 2, pt.Y + 12);

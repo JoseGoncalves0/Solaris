@@ -4,21 +4,47 @@
              xmlns:c="clr-namespace:Solaris.App.Controls">
   <StackPanel x:Name="Root">
     <!-- Cabeçalho -->
-    <Grid Margin="7,0,7,14">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*"/>
-        <ColumnDefinition Width="Auto"/>
-      </Grid.ColumnDefinitions>
-      <StackPanel VerticalAlignment="Center">
+    <StackPanel Margin="7,0,7,14">
         <TextBlock Text="MEDIÇÃO REAL &amp; COMPARATIVO" Style="{StaticResource Kicker}" Margin="0,0,0,4"/>
         <TextBlock Text="Benchmark e Antes/Depois" Style="{StaticResource Title}" Margin="0,0,0,4"/>
         <TextBlock Text="Coleta medições reais de CPU, memória, GPU (quando disponível), inicialização e rede para comparar o estado antes e depois das otimizações." Style="{StaticResource Subtitle}" Margin="0"/>
-      </StackPanel>
-      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-        <Button x:Name="BtnBefore" Content="Medir ANTES" Style="{StaticResource Ghost}" Margin="0,0,8,0" Click="OnMeasureBefore"/>
-        <Button x:Name="BtnAfter" Content="Medir DEPOIS" Style="{StaticResource Action}" Margin="0" Click="OnMeasureAfter"/>
-      </StackPanel>
-    </Grid>
+    </StackPanel>
+
+    <c:AdaptivePanel MaxColumns="3" MinItemWidth="235">
+      <Border Style="{StaticResource CardBox}">
+        <StackPanel>
+          <Border Style="{StaticResource IconBadge}" HorizontalAlignment="Left">
+            <TextBlock Text="&#xE950;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{DynamicResource Gold}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Text="Comparativo do sistema" Style="{StaticResource Body}" FontWeight="SemiBold" Margin="0,12,0,3"/>
+          <TextBlock Text="CPU, RAM e métricas do sistema antes e depois." Style="{StaticResource Label}" TextWrapping="Wrap"/>
+          <WrapPanel>
+            <Button x:Name="BtnBefore" Content="Medir ANTES" Style="{StaticResource Ghost}" Margin="0,10,6,0" Click="OnMeasureBefore"/>
+            <Button x:Name="BtnAfter" Content="Medir DEPOIS" Style="{StaticResource Action}" Margin="0,10,0,0" Click="OnMeasureAfter"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource CardBox}">
+        <StackPanel>
+          <Border Style="{StaticResource IconBadge}" HorizontalAlignment="Left">
+            <TextBlock Text="&#xE9D9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{DynamicResource Gold}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Text="Memória RAM" Style="{StaticResource Body}" FontWeight="SemiBold" Margin="0,12,0,3"/>
+          <TextBlock Text="Latência, leitura e cópia de memória." Style="{StaticResource Label}" TextWrapping="Wrap"/>
+          <Button x:Name="BtnMemory" Content="Medir memória" Style="{StaticResource Ghost}" HorizontalAlignment="Left" Click="OnMeasureMemory"/>
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource CardBox}">
+        <StackPanel>
+          <Border Style="{StaticResource IconBadge}" HorizontalAlignment="Left">
+            <TextBlock Text="&#xEDA2;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{DynamicResource Gold}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Text="Armazenamento" Style="{StaticResource Body}" FontWeight="SemiBold" Margin="0,12,0,3"/>
+          <TextBlock Text="Leitura e escrita de arquivo temporário de 32 MiB, com cache do Windows." Style="{StaticResource Label}" TextWrapping="Wrap"/>
+          <Button x:Name="BtnDisk" Content="Medir disco…" Style="{StaticResource Action}" HorizontalAlignment="Left" Click="OnMeasureDisk"/>
+        </StackPanel>
+      </Border>
+    </c:AdaptivePanel>
 
     <!-- Status da Medição -->
     <Border x:Name="ProgressCard" Style="{StaticResource HeroCard}" Visibility="Collapsed">
@@ -27,18 +53,6 @@
         <TextBlock x:Name="ProgressText" Text="Preparando..." Style="{StaticResource Body}" FontWeight="SemiBold" Margin="0,4,0,10"/>
         <ProgressBar IsIndeterminate="True" Height="6"/>
         <Button Content="Cancelar medição" Style="{StaticResource Ghost}" HorizontalAlignment="Left" Margin="0,10,0,0" Click="OnCancel"/>
-      </StackPanel>
-    </Border>
-
-    <Border Style="{StaticResource StaticCard}">
-      <StackPanel>
-        <TextBlock Text="MEMÓRIA E DISCO" Style="{StaticResource Kicker}" Margin="0,0,0,6"/>
-        <TextBlock Text="Testes independentes de latência e transferência da RAM e de leitura e escrita de arquivos. O teste de disco usa 32 MiB temporários na pasta escolhida e inclui o cache do Windows."
-                   Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,10"/>
-        <StackPanel Orientation="Horizontal">
-          <Button x:Name="BtnMemory" Content="Medir memória" Style="{StaticResource Ghost}" Margin="0,0,8,0" Click="OnMeasureMemory"/>
-          <Button x:Name="BtnDisk" Content="Medir disco…" Style="{StaticResource Action}" Click="OnMeasureDisk"/>
-        </StackPanel>
       </StackPanel>
     </Border>
 
