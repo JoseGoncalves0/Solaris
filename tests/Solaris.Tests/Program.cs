@@ -13,6 +13,11 @@ var work = Path.Combine(AppContext.BaseDirectory, "autoteste-" + Guid.NewGuid().
 int failures = 0;
 void Check(bool ok, string name) { Console.WriteLine((ok ? "  PASSOU  " : "  FALHOU  ") + name); if (!ok) failures++; }
 if (BenchmarkProcessTests.TryRunChild(args, out int childExit)) return childExit;
+if (args.Length == 2 && args[0] == "--capture-visuals")
+{
+    VisualCapture.Run(Path.GetFullPath(args[1]));
+    return 0;
+}
 if (args.Contains("--visual-resources-only", StringComparer.OrdinalIgnoreCase))
 {
     VisualResourceTests.Run(Check);
@@ -237,6 +242,7 @@ finally
 Console.WriteLine();
 Console.WriteLine(failures == 0 ? "TODOS OS TESTES PASSARAM" : $"{failures} TESTE(S) FALHARAM");
 return failures == 0 ? 0 : 1;
+
 
 
 

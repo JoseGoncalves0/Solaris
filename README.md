@@ -33,16 +33,19 @@ O SOLARIS reúne informações de hardware, telemetria e ferramentas de manuten�
 
 ## Capturas de tela
 
-A galeria está preparada para receber capturas reais.
+### Dashboard
 
-| Tela | Captura |
-| --- | --- |
-| Dashboard | Pendente |
-| Meu Hardware | Pendente |
-| Monitoramento | Pendente |
-| Benchmark | Pendente |
+![Dashboard do SOLARIS](docs/screenshots/dashboard.png)
 
-Consulte [a organização da galeria](docs/screenshots/README.md) para adicionar imagens.
+### Monitoramento
+
+![Gráficos e indicadores de monitoramento](docs/screenshots/monitoring.png)
+
+### Benchmark
+
+![Cartões de benchmark e comparação de resultados](docs/screenshots/benchmark.png)
+
+As imagens mostram a interface WPF renderizada com dados locais. O nome do computador e a saudação foram substituídos por rótulos genéricos. Consulte [a galeria](docs/screenshots/README.md) para adicionar outras telas.
 
 ## Tecnologias
 
